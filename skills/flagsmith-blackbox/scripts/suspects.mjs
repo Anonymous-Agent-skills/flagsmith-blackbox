@@ -11,15 +11,18 @@
 import { readFileSync } from 'node:fs';
 
 import { pathToFileURL } from 'node:url';
+import { conf } from './engine/config.mjs';
 
-const WEIGHT = { FEATURE_STATE: 1.0, CHANGE_REQUEST: 0.8, FEATURE: 0.4 };
-const HALF_LIFE_H = 3; // a change right before the incident matters far more than one yesterday
 
-export function rank({ audit, incidentAt, flags, refs = {}, windowHours = 48, top = 3 }) {
-  const entries = Array.isArray(audit) ? audit : audit?.results ?? [];
+export function rank({ audit, incidentAt, flags, refs = {}, windowHours = conf().ranking.windowH, top = conf().suspects.top }) {
+  const W = conf().suspects; const WEIGHT = { FEATURE_STATE: W.feature_state, CHANGE_REQUEST: W.change_request, FEATURE: W.feature };
+  const HALF_LIFE_H = conf().ranking.halfLifeH; // a change right before the incident matters far more than one yesterday
+  const raw = Array.isArray(audit) ? audit : audit?.results ?? [];
+  if (!Array.isArray(raw)) throw new Error('the audit log is not a list');
+  const entries = raw.filter((e) => e && typeof e === 'object');
   const t0 = new Date(incidentAt).getTime();
   if (Number.isNaN(t0)) throw new Error('--incident must be an ISO timestamp');
-  const per = {};
+  const per = Object.create(null);
   let after = 0;
   for (const e of entries) {
     const t = new Date(e.created_date).getTime();
@@ -29,7 +32,7 @@ export function rank({ audit, incidentAt, flags, refs = {}, windowHours = 48, to
     if (t > t0) { after++; continue; } // changes AFTER the incident are remediation, not cause
     const dh = (t0 - t) / 3.6e6;
     if (dh > windowHours) continue;
-    const w = WEIGHT[e.related_object_type] ?? 0.2;
+    const w = WEIGHT[e.related_object_type] ?? W.other;
     const p = (per[flag] ??= { flag, score: 0, changes: 0, last: null });
     p.score += w * Math.pow(0.5, dh / HALF_LIFE_H);
     p.changes++;
@@ -37,7 +40,7 @@ export function rank({ audit, incidentAt, flags, refs = {}, windowHours = 48, to
     if (!p.last || t > p.last.t) p.last = { t, at: e.created_date, by: e.author?.email ?? 'unknown', log: e.log };
   }
   const list = Object.values(per).map((p) => {
-    const bonus = 0.1 * Math.log2(1 + (refs[p.flag] ?? 0)); // more code references = bigger blast surface
+    const bonus = W.codeRefFactor * Math.log2(1 + (refs[p.flag] ?? 0)); // more code references = bigger blast surface
     return { ...p, score: p.score + bonus };
   });
   const sum = list.reduce((s, p) => s + p.score, 0) || 1;
@@ -71,7 +74,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     const raw = a.audit ? readFileSync(a.audit, 'utf8') : readFileSync(0, 'utf8');
     const out = rank({
       audit: JSON.parse(raw), incidentAt: a.incident, flags: (a.flags ?? '').split(',').filter(Boolean),
-      refs: a.refs ? JSON.parse(a.refs) : {}, windowHours: a['window-hours'] ? Number(a['window-hours']) : 48, top: a.top ? Number(a.top) : 3,
+      refs: a.refs ? JSON.parse(a.refs) : {}, windowHours: a['window-hours'] ? Number(a['window-hours']) : undefined, top: a.top ? Number(a.top) : undefined,
     });
     console.log(JSON.stringify(a['data-only'] ? { suspects: out.suspects } : out));
   } catch (e) {

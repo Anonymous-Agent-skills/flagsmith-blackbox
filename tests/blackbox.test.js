@@ -24,7 +24,7 @@ function fullCase(f, { health = true } = {}) {
   addEntry(f, { case: 'INC-1', phase: 'SUSPECT', note: 'ranked', ts: T(4), data: { suspects: [{ flag: 'new_pricing', share: 0.8, reasons: ['changed 6 min before'] }] } });
   snap(f);
   addEntry(f, { case: 'INC-1', phase: 'CONTAIN', note: 'killed', cmd: 'flagsmith flag disable new_pricing', ts: T(7) });
-  const run = runner({ 'sane': OK, 'eval new_pricing --identity user-1 --test': { ran: true, status: 1, out: 'disabled' }, 'healthcheck': OK });
+  const run = runner({ 'sane': OK, 'eval new_pricing --identity user-1 --test': { ran: true, status: 1, out: 'disabled' }, 'eval new_pricing --identity user-1 --json': { ran: true, status: 0, out: '{"enabled":false}' }, 'healthcheck': OK });
   prove(f, { case: 'INC-1', kind: 'flag', expect: 'fail', sanity: 'sane', argv: ['eval', 'new_pricing', '--identity', 'user-1', '--test'], ts: T(8), run });
   if (health) prove(f, { case: 'INC-1', kind: 'health', expect: 'pass', argv: ['healthcheck'], ts: T(9), run });
   addEntry(f, { case: 'INC-1', phase: 'FOLLOWUP', note: 'PR opened', ts: T(20), data: { url: 'https://example.test/pr/1' } });

@@ -11,8 +11,14 @@
     "test": "node --test tests/*.test.js",
     "demo": "node demo/serve.mjs",
     "demo:incident": "node demo/incident/replay.mjs",
-    "demo:budget": "BUDGET=1 node demo/incident/replay.mjs",
+    "demo:multiverse": "node demo/multiverse/run.mjs",
+    "demo:budget": "node demo/incident/replay.mjs --budget",
     "simulate": "node demo/simulate.mjs",
+    "ops": "node skills/flagsmith-blackbox/scripts/ops.mjs",
+    "bench": "node bench/benchmark.mjs run --trials 5",
+    "verify:live": "node scripts/verify-live.mjs",
+    "results": "node scripts/results.mjs",
+    "mutate": "node tests/mutate.mjs",
     "figures": "node scripts/make-figures.mjs"
   },
   "dependencies": {

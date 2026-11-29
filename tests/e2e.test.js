@@ -6,12 +6,13 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { spawn, spawnSync } from 'node:child_process';
 
-const ROOT = new URL('..', import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const BB = `${ROOT}skills/flagsmith-blackbox/scripts/blackbox.mjs`;
 const FAKE = `${ROOT}tests/fixtures/fake-flagsmith.mjs`;
-const HEALTH = `node ${ROOT}tests/fixtures/fake-health.mjs`;
+const HEALTH = `node "${ROOT}tests/fixtures/fake-health.mjs"`;
 const INCIDENT = new Date(Date.now() - 20 * 60000).toISOString();
 const at = (m) => new Date(Date.parse(INCIDENT) + m * 60000).toISOString();
 
@@ -43,7 +44,7 @@ function world(over = {}) {
   return { dir, src, bb, flags, setState, env, stateFile };
 }
 const open = (w, id = 'INC-1') => w.bb('open', '--case', id, '--title', 'Checkout 500s', '--incident-at', INCIDENT, '--identity', 'user-123');
-const CONTAIN = (flag, extra = []) => ['contain', '--case', 'INC-1', '--flag', flag, '--identity', 'user-123', '--health', HEALTH, '--retries', '0', ...extra];
+const CONTAIN = (flag, extra = []) => ['contain', '--case', 'INC-1', '--flag', flag, '--identity', 'user-123', '--health', HEALTH, '--retries', '0', '--yes', ...extra];
 
 test('happy path: investigate -> contain -> follow-up -> close -> verify -> export, all through the CLI', () => {
   const w = world();
@@ -129,7 +130,7 @@ test('a flag that is already off is refused: it is not what is serving the failu
 test('waiving the health check is recorded and shown, never silent', () => {
   const w = world();
   open(w);
-  const r = w.bb('contain', '--case', 'INC-1', '--flag', 'new_pricing', '--identity', 'user-123', '--waive-health', 'no health endpoint yet');
+  const r = w.bb('contain', '--case', 'INC-1', '--flag', 'new_pricing', '--identity', 'user-123', '--yes', '--waive-health', 'no health endpoint yet');
   assert.equal(r.code, 0, r.err);
   assert.equal(r.json.outcome, 'CONTAINED_HEALTH_WAIVED');
   assert.match(w.bb('report', '--case', 'INC-1').text, /WAIVED \(no health endpoint yet\)/);

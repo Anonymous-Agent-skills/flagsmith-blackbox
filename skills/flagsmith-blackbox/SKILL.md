@@ -1,6 +1,6 @@
 ---
 name: flagsmith-blackbox
-description: Incident-to-evidence workflow for Flagsmith. When production breaks, find which flag change caused it, contain it with the Flagsmith CLI in one safe step (state saved first, flag disabled, proven off for the affected user, app recovery checked, flag auto-restored if it was not the cause), and leave a tamper-evident, checkpointed case file with a generated postmortem and a verifiable export. Use for "something broke", "a flag is causing errors", "kill it and leave a trail", or post-incident evidence.
+description: Incident-to-evidence workflow for Flagsmith. When production breaks, find which flag change caused it, contain it with the Flagsmith CLI in one safe step (state saved first, flag disabled, proven off for the affected user, app recovery checked, flag auto-restored if it was not the cause), and leave a tamper-evident, checkpointed case file with a generated postmortem and a verifiable export. Use for "something broke", "a flag is causing errors", "kill it and leave a trail", root cause when several flags interact or hide each other, latent flag-combination failures, or post-incident evidence.
 ---
 
 # Flagsmith Black Box: from incident to evidence
@@ -18,13 +18,13 @@ description: Incident-to-evidence workflow for Flagsmith. When production breaks
 ## 1. Open and investigate (2 calls)
 ```bash
 node $S open --case INC-<n> --title "<symptom>" --incident-at <ISO> --identity <user>
-node $S investigate --case INC-<n> --incident-at <ISO>
+node $S investigate --case INC-<n> --incident-at <ISO> --environment <environment name>
 ```
-`investigate` lists the flags, reads the audit log through the CLI, counts code references, ranks the suspects (recency before the incident, change type, blast surface; changes *after* the incident are ignored) and logs SUSPECT. It prints each suspect with its reasons. On an error about the flag list or audit shape, show it and rerun with `--flags a,b,c`. Only the first audit page is read.
+`investigate` lists the flags, reads the audit log through the CLI, counts code references, ranks the suspects (recency before the incident, change type, blast surface; changes *after* the incident are ignored) and logs SUSPECT. It prints each suspect with its reasons. On an error about the flag list or audit shape, show it and rerun with `--flags a,b,c`. Audit pages are followed (10 at most); `audit_complete: false` means tell the user the evidence is partial.
 
 ## 2. Contain (1 call per attempt)
 ```bash
-node $S contain --case INC-<n> --flag <top suspect> --identity <user> --health "<health command>"   # or --waive-health "<reason>"
+node $S contain --case INC-<n> --flag <top suspect> --identity <user> --health "<health command>" --yes   # --yes only after the person agreed in step 0; or --waive-health "<reason>"
 # add --segment <id> to disable only for a segment (preferred when only a segment is hit)
 ```
 In one atomic, ledgered step it: reads and **saves the full original state**, disables the flag, **proves the flag is off for that user** (`eval --test` must fail, with a sanity check so a logged-out CLI cannot pass), then runs your health check (retried while the change propagates). Exit codes:
@@ -32,9 +32,14 @@ In one atomic, ledgered step it: reads and **saves the full original state**, di
 | exit | outcome | what to do |
 |---|---|---|
 | 0 | `CONTAINED_AND_HEALTHY` / `CONTAINED_HEALTH_WAIVED` | go to step 3 |
-| 3 | `NOT_CONTAINED` | an override still serves the flag; find the segment or identity override, rerun with `--segment` |
+| 3 | `NOT_CONTAINED` | an override still serves the flag; the default **was restored and verified**; find the override (`ops.mjs trace`), rerun with `--segment` |
 | 4 | `REFUTED_RESTORED` | app still broken with the flag off, so **it was not the cause and was restored**; contain the next suspect |
+| 6 | `EVALUATION_INCONCLUSIVE` | the CLI could not evaluate, so nothing is proven; the flag was restored. Fix the CLI, then retry |
 | 5 | `ROLLBACK_FAILED` | **tell the user now** and run the printed rollback command by hand |
+
+"Signed consent required": approvers are enrolled; ask the person to run `ops.mjs incident consent --case INC-<n> --flag <f> --identity <user> --approver <name>` in their own terminal. `evidence_source: FEATURE_STATE_TIMESTAMPS` means the audit log was hidden and only last changes are known; say so.
+
+If a run was interrupted, `status` shows `unresolved`: ask, then `node $S recover --case INC-<n> --yes`. A ledger that ends in `INCOMPLETE_LAST_RECORD` needs `node $S repair`.
 
 Any other failure happens before production changes (reading state, flag already off, no health decision) and says "Nothing was changed".
 
@@ -48,5 +53,9 @@ node $S export --case INC-<n> --dir .flagsmith/cases/INC-<n> # postmortem.md + t
 git add .flagsmith && git commit -m "evidence: INC-<n>"
 ```
 Re-introduce the fixed change with **`flagsmith-prove-it`** (small rollout, failure event as the metric) and watch `verdict.mjs guard`; `RESTORE` means run the case's rollback command. Keep the checkpoint file in a different commit or PR from the ledger when you can. Tell the user: the suspect and why, time to contain, both proofs, any restored false suspect, the ledger head hash and the issue link. `status --case INC-<n>` shows what is missing (use it to resume).
+
+For diagnosis, narrow fixes, approved plans, promotion, flag debt and exports use `ops.mjs` in the same folder (start with `ops.mjs route --text "..."`, options with `ops.mjs <command> --help`; read `docs/ENGINES.md` only for the engine you need). Never run `approve` yourself: a person does, in their terminal.
+
+**Every suspect was refuted, or the app is still broken?** One flag at a time cannot heal redundant causes. Ask for a last-known-good environment document and a command that runs the app once using the flags in `$BLACKBOX_UNIVERSE`, then run `ops.mjs multiverse explain --good <file> --identity <user> --oracle "<command>" --out certificate.json --case INC-<n>` (no production writes). If it returns `EXPLAINED`, show the causes and the smallest fix, ask, then `contain --flag a,b`. Exit 7 `SET_NOT_APPLIED`: everything was restored. Report `complete`, `mode` and any `unknowns` as they are.
 
 Manual building blocks exist (`log`, `prove`) for cases `contain` does not fit; they enforce the same rules.

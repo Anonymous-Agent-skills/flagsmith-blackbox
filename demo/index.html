@@ -3,44 +3,53 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" href="data:,">
   <title>Flagsmith experiment demo: checkout CTA</title>
   <style>
-    :root { --bg:#fff; --fg:#0f172a; --muted:#64748b; --brand:#0aaf9a; --card:#f1f5f9; }
+    :root { --bg:#fff; --fg:#0f172a; --muted:#64748b; --brand:#047857; --card:#f1f5f9; }
     @media (prefers-color-scheme: dark) { :root { --bg:#0b1220; --fg:#e5e7eb; --muted:#94a3b8; --card:#16203a; } }
     body { margin:0; font:16px/1.5 system-ui,sans-serif; background:var(--bg); color:var(--fg); }
     main { max-width:28rem; margin:0 auto; padding:2rem 1rem; }
     .card { background:var(--card); border-radius:12px; padding:1.25rem; }
     button { width:100%; margin-top:1rem; padding:.9rem; border:0; border-radius:8px; background:var(--brand); color:#fff; font-size:1rem; font-weight:600; cursor:pointer; }
+    button:disabled { opacity:.6; cursor:not-allowed; }
+    button:focus-visible { outline:3px solid currentColor; outline-offset:3px; }
     small, #status { color:var(--muted); }
     #status { font:13px ui-monospace,monospace; margin-top:1.25rem; word-break:break-word; }
   </style>
 </head>
 <body>
 <main>
-  <h1>Trail Shoes</h1>
+  <h1 id="product">Demo product</h1>
   <div class="card">
-    <p>Lightweight, grippy, $99.50.</p>
-    <button id="cta">Checkout</button>
-    <small id="thanks" hidden>Order placed. Conversion sent.</small>
+    <p id="description"></p>
+    <button id="cta" type="button" disabled aria-describedby="status">Checkout</button>
+    <small id="thanks" role="status" hidden>Order placed. Conversion sent.</small>
   </div>
-  <p id="status">loading…</p>
+  <p id="status" role="status" aria-live="polite">loading…</p>
 </main>
 <script type="module">
   const status = document.getElementById('status');
   const cta = document.getElementById('cta');
   // Copy for each variation. 'control' MUST equal the pre-experiment copy.
-  const COPY = { control: 'Checkout', urgency: 'Get yours before it sells out' };
+  // A variation without copy in the configuration shows its own value.
+  const label = cta.textContent; const copyFor = (cfg, v) => cfg.copy?.[v] ?? (v === 'control' ? label : String(v));
 
   let cfg;
   try { cfg = (await import('./config.js')).default; }
-  catch { status.textContent = 'No demo/config.js: showing control, nothing is tracked. Copy config.example.js.'; }
+  catch { status.textContent = 'The demo configuration could not be loaded.'; }
+  if (cfg === null) status.textContent = 'Not configured: showing control, nothing is tracked. Copy demo/config.example.js to demo/config.js, or set FLAGSMITH_CLIENT_ENVIRONMENT_KEY, FLAG and EVENT.';
 
   if (cfg) {
-    const { default: flagsmith } = await import('https://cdn.jsdelivr.net/npm/@flagsmith/flagsmith@12.4.0/+esm');
+    document.getElementById('product').textContent = cfg.product ?? 'Demo product';
+    const price = Number.isFinite(cfg.price) ? new Intl.NumberFormat(undefined, { style: 'currency', currency: cfg.currency ?? 'USD' }).format(cfg.price) : '';
+    document.getElementById('description').textContent = [cfg.description, price].filter(Boolean).join(' ');
     // One stable identity per browser, so exposure and conversion join.
     const id = localStorage.getItem('demo_id') || `user_${crypto.randomUUID()}`;
     localStorage.setItem('demo_id', id);
     try {
+      if (!cfg.flag || !cfg.event) throw new Error('set flag and event in the configuration');
+      const { default: flagsmith } = await import(cfg.sdkUrl ?? 'https://cdn.jsdelivr.net/npm/@flagsmith/flagsmith@12.4.0/+esm');
       await flagsmith.init({
         environmentID: cfg.environmentID, enableEvents: true,
         ...(cfg.api && { api: cfg.api }),
@@ -50,15 +59,19 @@
       // Records the exposure at the moment the user actually sees the variation.
       const flag = flagsmith.getExperimentFlag(cfg.flag);
       const value = flag?.value ?? 'control';
-      cta.textContent = COPY[value] ?? COPY.control;
+      cta.textContent = copyFor(cfg, value);
       status.textContent = `identity=${id.slice(0, 13)}… variation=${value}`;
+      cta.disabled = false;
       cta.addEventListener('click', async () => {
-        flagsmith.trackEvent(cfg.event, { value: 99.5 });
-        await flagsmith.flushEvents();
-        document.getElementById('thanks').hidden = false;
+        cta.disabled = true; // one click, one conversion
+        try {
+          flagsmith.trackEvent(cfg.event, Number.isFinite(cfg.price) ? { value: cfg.price } : {});
+          await flagsmith.flushEvents();
+          document.getElementById('thanks').hidden = false;
+        } catch (e) { status.textContent = `conversion not sent: ${e.message}. Try again.`; cta.disabled = false; }
       });
     } catch (e) {
-      status.textContent = `Flagsmith error, showing control: ${e.message}`;
+      status.textContent = `Flagsmith error, showing control: ${e?.message || (typeof e === 'string' && e) || 'could not reach Flagsmith (check the API URL and your connection)'}`;
     }
   }
 </script>

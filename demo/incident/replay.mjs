@@ -7,9 +7,10 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { load, entryHash, GENESIS } from '../../skills/flagsmith-blackbox/scripts/blackbox.mjs';
 
-const root = new URL('../../', import.meta.url).pathname;
+const root = fileURLToPath(new URL('../../', import.meta.url));
 const BB = `${root}skills/flagsmith-blackbox/scripts/blackbox.mjs`;
 const tmp = mkdtempSync(join(tmpdir(), 'blackbox-replay-'));
 const ledger = join(tmp, 'blackbox.jsonl');
@@ -32,14 +33,16 @@ writeFileSync(stateFile, JSON.stringify({
   ],
 }));
 const env = { ...process.env, BLACKBOX_FILE: ledger, BLACKBOX_CHECKPOINTS: join(tmp, 'checkpoints.jsonl'), FLAGSMITH_BIN: `${root}tests/fixtures/fake-flagsmith.mjs`, FAKE_FLAGSMITH_STATE: stateFile };
-const HEALTH = `node ${root}tests/fixtures/fake-health.mjs`;
+const HEALTH = `node "${root}tests/fixtures/fake-health.mjs"`;
 const sizes = [];
 const bb = (...args) => {
   try { const out = execFileSync('node', [BB, ...args], { env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }); sizes.push(out.length); return { code: 0, out: out.trim() }; }
   catch (e) { const out = (e.stdout || e.stderr || '').trim(); sizes.push(out.length); return { code: e.status, out }; }
 };
 const step = (t) => console.log(`\n== ${t}`);
-const show = (r) => console.log(`   [exit ${r.code}] ${r.out}`);
+// Every step states the exit code it must produce; a replay that goes wrong fails instead of printing a wrong story.
+const wrong = [];
+const show = (r, want = 0) => { console.log(`   [exit ${r.code}] ${r.out}`); if (r.code !== want) wrong.push(`expected exit ${want}, got ${r.code}: ${r.out.slice(0, 160)}`); return r; };
 
 step('1 DETECT: the affected user id is stored pseudonymised');
 show(bb('open', '--case', 'INC-1', '--title', 'Checkout returns 500 for some users', '--incident-at', incident, '--identity', 'user-123'));
@@ -48,34 +51,39 @@ step('2 INVESTIGATE: one call reads the flags and audit log, counts code referen
 const inv = bb('investigate', '--case', 'INC-1', '--incident-at', incident, '--root', src);
 for (const s of JSON.parse(inv.out).suspects) console.log(`   ${s.flag} ${Math.round(s.share * 100)}%: ${s.reasons.join('; ')}`);
 
-step('3 CONTAIN the top suspect (new_pricing): save state, disable, prove flag off, check the app');
-show(bb('contain', '--case', 'INC-1', '--flag', 'new_pricing', '--identity', 'user-123', '--health', HEALTH, '--retries', '0'));
-console.log('   -> the app is still broken, so new_pricing was NOT the cause. It was restored automatically.');
-
-step('4 CONTAIN the next suspect (dark_mode)');
-show(bb('contain', '--case', 'INC-1', '--flag', 'dark_mode', '--identity', 'user-123', '--health', HEALTH, '--retries', '0'));
+// The order comes from the ranking and the outcome from the checks; neither is scripted here.
+let n = 3; let contained = null;
+for (const { flag } of JSON.parse(inv.out).suspects) {
+  step(`${n++} CONTAIN suspect ${flag}: save state, disable, prove flag off, check the app`);
+  const r = bb('contain', '--case', 'INC-1', '--flag', flag, '--identity', 'user-123', '--health', HEALTH, '--retries', '0', '--yes');
+  const culprit = JSON.parse(readFileSync(stateFile, 'utf8')).culprit;
+  show(r, flag === culprit ? 0 : 4);
+  if (r.code === 0) { contained = flag; break; }
+  console.log(`   -> the app is still broken, so ${flag} was NOT the cause. It was restored automatically.`);
+}
+if (!contained) wrong.push('no suspect was contained');
 
 step('guardrails that refuse');
-show(bb('log', '--case', 'INC-1', '--phase', 'PROVE', '--note', 'trust me', '--data', '{"verified":true}'));
-show(bb('log', '--case', 'INC-1', '--phase', 'CLOSE', '--note', 'done'));
+show(bb('log', '--case', 'INC-1', '--phase', 'PROVE', '--note', 'trust me', '--data', '{"verified":true}'), 1);
+show(bb('log', '--case', 'INC-1', '--phase', 'CLOSE', '--note', 'done'), 1);
 
-step('5 FOLLOWUP, CLOSE, checkpoint, verify');
+step('FOLLOWUP, CLOSE, checkpoint, verify');
 bb('log', '--case', 'INC-1', '--phase', 'FOLLOWUP', '--note', 'fix PR opened; re-introduce via flagsmith-prove-it', '--data', '{"url":"https://github.com/example/shop/pull/42"}');
 show(bb('log', '--case', 'INC-1', '--phase', 'CLOSE', '--note', 'case closed'));
 show(bb('checkpoint'));
 show(bb('verify'));
 console.log('\n' + bb('report', '--case', 'INC-1').out + '\n');
 
-step('6 EXPORT: a package a second developer can verify without trusting the agent');
+step('EXPORT: a package a second developer can verify without trusting the agent');
 show(bb('export', '--case', 'INC-1', '--dir', join(tmp, 'INC-1-package')));
 
-step('7 TAMPER ATTEMPTS');
+step('TAMPER ATTEMPTS');
 const attempt = (label, mutate) => {
   const orig = readFileSync(ledger, 'utf8'); mutate();
-  const r = bb('verify'); console.log(`   ${label} -> [exit ${r.code}] ${r.out}`);
+  const r = bb('verify'); if (r.code !== 1) wrong.push(`tampering not detected: ${label}`); console.log(`   ${label} -> [exit ${r.code}] ${r.out}`);
   writeFileSync(ledger, orig);
 };
-attempt('edit one entry            ', () => writeFileSync(ledger, readFileSync(ledger, 'utf8').replace('disabled dark_mode', 'did nothing')));
+attempt('edit one entry            ', () => writeFileSync(ledger, readFileSync(ledger, 'utf8').replace(`disabled ${contained}`, 'did nothing')));
 attempt('rewrite + recompute chain ', () => {
   let prev = GENESIS;
   writeFileSync(ledger, load(ledger).map((e) => {
@@ -85,8 +93,9 @@ attempt('rewrite + recompute chain ', () => {
 });
 console.log('   (the second forgery is internally consistent: only the checkpoint exposes it)');
 
-if (process.env.BUDGET) {
+if (process.env.BUDGET || process.argv.includes('--budget')) {
   const skill = readFileSync(`${root}skills/flagsmith-blackbox/SKILL.md`, 'utf8').length;
   const out = sizes.reduce((n, c) => n + c, 0);
   console.log(`\nESTIMATED context cost (chars/4; excludes real flagsmith CLI output and the agent's own reasoning):\n  SKILL.md        ~${Math.ceil(skill / 4)} tokens\n  script outputs  ~${Math.ceil(out / 4)} tokens across ${sizes.length} calls (whole incident, including the wrong-suspect detour)`);
 }
+if (wrong.length) { console.error('REPLAY FAILED', wrong); process.exitCode = 1; }

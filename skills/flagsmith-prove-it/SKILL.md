@@ -96,11 +96,11 @@ node skills/flagsmith-prove-it/scripts/verdict.mjs verdict --control-n N --contr
 
 Stop the experiment from the dashboard link below (the CLI can't; don't guess an endpoint), then:
 ```bash
-flagsmith flag update <flag> --value <winner> --type string
+flagsmith flag update <flag> --value <winner> --type string --yes   # without a terminal the CLI needs --yes; add it only after the user confirmed
 flagsmith eval <flag> --jq .value                  # verify what an SDK now resolves
 ```
 Keep the flag live at 100% until the cleanup PR is **deployed**, so old clients aren't broken.
-Rollback at any point: `flagsmith flag update <flag> --value control`, or `flagsmith flag disable <flag>`.
+Rollback at any point (same rule for `--yes`): `flagsmith flag update <flag> --value control --yes`, or `flagsmith flag disable <flag> --yes`.
 
 ## 10. Delete the dead code, then archive
 

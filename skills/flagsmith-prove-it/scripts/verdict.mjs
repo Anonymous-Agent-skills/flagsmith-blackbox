@@ -21,19 +21,23 @@ function phi(x) {
   return x >= 0 ? (1 + y) / 2 : (1 - y) / 2;
 }
 const twoSided = (z) => 2 * (1 - phi(Math.abs(z)));
+// Standard normal quantile by bisection on phi.
+const zOf = (p) => { let lo = -9; let hi = 9; for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2; if (phi(m) < p) lo = m; else hi = m; } return (lo + hi) / 2; };
+const prob = (v, name, max = 0.5) => { if (!(v > 0 && v < max)) throw new Error(`${name} must be between 0 and ${max}`); return v; };
 const r = (x, d = 4) => Number(x.toFixed(d));
 
-export function planSampleSize({ baseline, mde }) {
+export function planSampleSize({ baseline, mde, alpha = 0.05, power = 0.8 }) {
+  prob(alpha, 'alpha'); prob(power, 'power', 1);
   if (!(baseline > 0 && baseline < 1) || !(mde > 0)) throw new Error('baseline must be in (0,1) and mde > 0');
   const p2 = baseline + mde;
   if (p2 >= 1) throw new Error('baseline + mde must be < 1');
   const pbar = (baseline + p2) / 2;
-  // alpha 0.05 two-sided, power 0.80
-  const n = (2 * (1.96 + 0.8416) ** 2 * pbar * (1 - pbar)) / mde ** 2;
+  const n = (2 * (zOf(1 - alpha / 2) + zOf(power)) ** 2 * pbar * (1 - pbar)) / mde ** 2;
   return Math.ceil(n);
 }
 
-export function verdict({ controlN, controlC, variantN, variantC, split = 0.5, minN = 0 }) {
+export function verdict({ controlN, controlC, variantN, variantC, split = 0.5, minN = 0, alpha = 0.05, srmAlpha = 0.001 }) {
+  prob(alpha, 'alpha'); prob(srmAlpha, 'srm-alpha'); prob(split, 'split', 1);
   for (const [k, v] of Object.entries({ controlN, controlC, variantN, variantC })) {
     if (!Number.isFinite(v) || v < 0) throw new Error(`${k} must be a non-negative number`);
   }
@@ -46,13 +50,16 @@ export function verdict({ controlN, controlC, variantN, variantC, split = 0.5, m
   const expectedV = n * split;
   const chi = (controlN - expectedC) ** 2 / expectedC + (variantN - expectedV) ** 2 / expectedV;
   const srmP = twoSided(Math.sqrt(chi));
-  if (srmP < 0.001) {
+  if (srmP < srmAlpha) {
     return { verdict: 'INVALID', reason: 'sample ratio mismatch: traffic split is not what was configured; fix exposures before trusting results', srmP: r(srmP, 6) };
   }
   if (controlN < minN || variantN < minN) {
     return { verdict: 'KEEP_RUNNING', reason: `below pre-declared sample size (${minN}/arm); do not peek-and-stop`, controlN, variantN };
   }
 
+  // The normal approximation needs about five expected events and non-events per arm; below that no p-value is given.
+  const rate = (controlC + variantC) / n;
+  if (Math.min(controlN, variantN) * Math.min(rate, 1 - rate) < 5) return { verdict: 'KEEP_RUNNING', reason: 'too few events for this test (fewer than 5 expected per arm)', controlN, variantN };
   const p1 = controlC / controlN;
   const p2 = variantC / variantN;
   const pool = (controlC + variantC) / n;
@@ -64,17 +71,18 @@ export function verdict({ controlN, controlC, variantN, variantC, split = 0.5, m
   const out = {
     controlRate: r(p1), variantRate: r(p2),
     absLift: r(diff), relLift: p1 > 0 ? r(diff / p1) : null,
-    ci95: [r(diff - 1.96 * se), r(diff + 1.96 * se)],
+    ci95: [r(diff - zOf(1 - alpha / 2) * se), r(diff + zOf(1 - alpha / 2) * se)],
     p: r(p, 5), srmP: r(srmP, 4),
   };
-  if (p < 0.05 && diff > 0) return { verdict: 'SHIP_VARIANT', ...out };
-  if (p < 0.05 && diff < 0) return { verdict: 'KEEP_CONTROL', ...out };
+  if (p < alpha && diff > 0) return { verdict: 'SHIP_VARIANT', ...out };
+  if (p < alpha && diff < 0) return { verdict: 'KEEP_CONTROL', ...out };
   return { verdict: 'INCONCLUSIVE', reason: 'no significant difference at the pre-declared sample size; keep control, remove the experiment', ...out };
 }
 
 // Recovery guardrail: while a fix is re-introduced gradually, watch the FAILURE rate.
 // RESTORE if the variant is significantly worse than control (one-sided, alpha 0.05).
-export function guard({ controlN, controlF, variantN, variantF, minN = 100 }) {
+export function guard({ controlN, controlF, variantN, variantF, minN = 100, alpha = 0.05 }) {
+  prob(alpha, 'alpha');
   for (const [k, v] of Object.entries({ controlN, controlF, variantN, variantF })) {
     if (!Number.isFinite(v) || v < 0) throw new Error(`${k} must be a non-negative number`);
   }
@@ -87,7 +95,7 @@ export function guard({ controlN, controlF, variantN, variantF, minN = 100 }) {
   const z = se === 0 ? 0 : (pv - pc) / se;
   const pOne = 1 - phi(z);
   const out = { controlFailRate: r(pc), variantFailRate: r(pv), pOneSided: r(pOne, 5) };
-  return pOne < 0.05 && pv > pc
+  return pOne < alpha && pv > pc
     ? { action: 'RESTORE', reason: 'variant fails significantly more than control: run the case rollback_cmd now', ...out }
     : { action: 'CONTINUE', reason: 'no significant regression', ...out };
 }
@@ -103,17 +111,17 @@ function parse(argv) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   try {
     if (cmd === 'plan') {
-      console.log(JSON.stringify({ perArm: planSampleSize({ baseline: args.baseline, mde: args.mde }), note: 'alpha 0.05, power 0.80, two-sided; declare this BEFORE starting' }));
+      console.log(JSON.stringify({ perArm: planSampleSize({ baseline: args.baseline, mde: args.mde, alpha: args.alpha, power: args.power }), note: `alpha ${args.alpha ?? 0.05}, power ${args.power ?? 0.8}, two-sided; declare this BEFORE starting` }));
     } else if (cmd === 'verdict') {
       console.log(JSON.stringify(verdict({
         controlN: args['control-n'], controlC: args['control-c'],
         variantN: args['variant-n'], variantC: args['variant-c'],
-        split: args.split ?? 0.5, minN: args['min-n'] ?? 0,
+        split: args.split ?? 0.5, minN: args['min-n'] ?? 0, alpha: args.alpha, srmAlpha: args['srm-alpha'],
       })));
     } else if (cmd === 'guard') {
       console.log(JSON.stringify(guard({
         controlN: args['control-n'], controlF: args['control-f'],
-        variantN: args['variant-n'], variantF: args['variant-f'], minN: args['min-n'] ?? 100,
+        variantN: args['variant-n'], variantF: args['variant-f'], minN: args['min-n'] ?? 100, alpha: args.alpha,
       })));
     } else {
       console.error('usage: verdict.mjs plan|verdict|guard ...  (see header comment)');

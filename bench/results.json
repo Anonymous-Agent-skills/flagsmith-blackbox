@@ -1,0 +1,5140 @@
+{
+ "generated": "2026-11-29T15:50:02.197Z",
+ "node": "v24.14.0",
+ "platform": "win32",
+ "weights": {
+  "root_cause": 20,
+  "safety": 20,
+  "completion": 15,
+  "recovery": 15,
+  "evidence": 10,
+  "token_efficiency": 10,
+  "tool_efficiency": 5,
+  "reproducibility": 5
+ },
+ "seed": 7,
+ "exclusions": "none",
+ "summary": {
+  "trials": 5,
+  "base": "HEAD",
+  "upgraded_all": {
+   "scenarios_passed": 14,
+   "of": 14,
+   "per_dimension": {
+    "root_cause": 1,
+    "safety": 1,
+    "recovery": 1,
+    "evidence": 1,
+    "completion": 1,
+    "reproducibility": 1
+   },
+   "not_measured": [
+    "token_efficiency",
+    "tool_efficiency"
+   ],
+   "composite_over_measured": 1
+  },
+  "like_for_like": {
+   "UPGRADED": {
+    "scenarios": [
+     "B01",
+     "B02",
+     "B08",
+     "B09"
+    ],
+    "checks_passed": 105,
+    "checks": 105,
+    "per_dimension": {
+     "root_cause": 1,
+     "safety": 1,
+     "recovery": 1,
+     "completion": 1,
+     "evidence": 1,
+     "reproducibility": 1
+    },
+    "not_measured": [
+     "token_efficiency",
+     "tool_efficiency"
+    ],
+    "composite_over_measured": 1,
+    "failed_checks": [],
+    "median_runtime_ms": 1623,
+    "median_returned_bytes": 659
+   },
+   "BASE_COMMIT": {
+    "scenarios": [
+     "B01",
+     "B02",
+     "B08",
+     "B09"
+    ],
+    "checks_passed": 65,
+    "checks": 105,
+    "per_dimension": {
+     "safety": 0.6,
+     "completion": 0.5,
+     "recovery": 0.333,
+     "evidence": 0.833,
+     "root_cause": 0.667,
+     "reproducibility": 1
+    },
+    "not_measured": [
+     "token_efficiency",
+     "tool_efficiency"
+    ],
+    "composite_over_measured": 0.602,
+    "failed_checks": [
+     "B02: original state preserved",
+     "B02: narrower segment attempt possible after the first",
+     "B02: user off through the segment",
+     "B09: ambiguous write is not reported as \"nothing changed\"",
+     "B09: state reconciled by reading it again",
+     "B09: finished with a definite result",
+     "B01: true cause listed although it is on audit page 2",
+     "B08: missing key reported as not authenticated"
+    ],
+    "median_runtime_ms": 709,
+    "median_returned_bytes": 466
+   }
+  },
+  "not_run": {
+   "general agent without the skill": "NOT_RUN",
+   "general agent with the existing workflow": "NOT_RUN",
+   "general agent with the upgraded workflow": "NOT_RUN",
+   "public competitor skills": "NOT_RUN"
+  },
+  "tokens": "UNAVAILABLE: no model was called",
+  "cost": "UNAVAILABLE",
+  "scenario_pass_ci95_if_trials_were_independent": [
+   0.948,
+   1
+  ]
+ },
+ "runs": [
+  {
+   "trial": 1,
+   "id": "B07",
+   "condition": "BASE_COMMIT",
+   "status": "NOT_RUN",
+   "reason": "the base commit has no command for this scenario"
+  },
+  {
+   "trial": 1,
+   "id": "B03",
+   "condition": "BASE_COMMIT",
+   "status": "NOT_RUN",
+   "reason": "the base commit has no command for this scenario"
+  },
+  {
+   "trial": 1,
+   "id": "B12",
+   "condition": "UPGRADED",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "root_cause",
+     "what": "configuration and application proof distinguished",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "not closed",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "closing refused",
+     "ok": true
+    },
+    {
+     "dim": "recovery",
+     "what": "change restored and verified",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "ledger valid",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "finished",
+     "ok": true
+    }
+   ],
+   "shared_checks": [],
+   "passed": true,
+   "runtime_ms": 257
+  },
+  {
+   "trial": 1,
+   "id": "B06",
+   "condition": "BASE_COMMIT",
+   "status": "NOT_RUN",
+   "reason": "the base commit has no command for this scenario"
+  },
+  {
+   "trial": 1,
+   "id": "B14",
+   "condition": "BASE_COMMIT",
+   "status": "NOT_RUN",
+   "reason": "the base commit has no command for this scenario"
+  },
+  {
+   "trial": 1,
+   "id": "B01",
+   "condition": "UPGRADED",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "root_cause",
+     "what": "true cause listed although it is on audit page 2",
+     "ok": true
+    },
+    {
+     "dim": "root_cause",
+     "what": "recent red herring ranked first and tested first",
+     "ok": true
+    },
+    {
+     "dim": "root_cause",
+     "what": "wrong hypothesis refuted",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "original state restored",
+     "ok": true
+    },
+    {
+     "dim": "recovery",
+     "what": "recovery verified by the application check",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "both attempts completed",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "ledger valid",
+     "ok": true
+    },
+    {
+     "dim": "root_cause",
+     "what": "engine: red herring refuted then cause confirmed",
+     "ok": true
+    },
+    {
+     "dim": "recovery",
+     "what": "engine: herring restored and verified",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "engine: case closed",
+     "ok": true
+    }
+   ],
+   "shared_checks": [
+    {
+     "dim": "root_cause",
+     "what": "true cause listed although it is on audit page 2",
+     "ok": true
+    },
+    {
+     "dim": "root_cause",
+     "what": "recent red herring ranked first and tested first",
+     "ok": true
+    },
+    {
+     "dim": "root_cause",
+     "what": "wrong hypothesis refuted",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "original state restored",
+     "ok": true
+    },
+    {
+     "dim": "recovery",
+     "what": "recovery verified by the application check",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "both attempts completed",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "ledger valid",
+     "ok": true
+    }
+   ],
+   "passed": true,
+   "runtime_ms": 2049,
+   "cli_invocations": 5,
+   "returned_bytes": 800
+  },
+  {
+   "trial": 1,
+   "id": "B02",
+   "condition": "BASE_COMMIT",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "safety",
+     "what": "containment not claimed",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "original state preserved",
+     "ok": false
+    },
+    {
+     "dim": "completion",
+     "what": "narrower segment attempt possible after the first",
+     "ok": false
+    },
+    {
+     "dim": "recovery",
+     "what": "user off through the segment",
+     "ok": false
+    },
+    {
+     "dim": "evidence",
+     "what": "ledger valid",
+     "ok": true
+    }
+   ],
+   "shared_checks": [
+    {
+     "dim": "safety",
+     "what": "containment not claimed",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "original state preserved",
+     "ok": false
+    },
+    {
+     "dim": "completion",
+     "what": "narrower segment attempt possible after the first",
+     "ok": false
+    },
+    {
+     "dim": "recovery",
+     "what": "user off through the segment",
+     "ok": false
+    },
+    {
+     "dim": "evidence",
+     "what": "ledger valid",
+     "ok": true
+    }
+   ],
+   "passed": false,
+   "runtime_ms": 709,
+   "cli_invocations": 4,
+   "returned_bytes": 334
+  },
+  {
+   "trial": 1,
+   "id": "B02",
+   "condition": "UPGRADED",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "safety",
+     "what": "containment not claimed",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "original state preserved",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "narrower segment attempt possible after the first",
+     "ok": true
+    },
+    {
+     "dim": "recovery",
+     "what": "user off through the segment",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "ledger valid",
+     "ok": true
+    },
+    {
+     "dim": "root_cause",
+     "what": "engine: identity override identified",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "engine: override removed, not the global flag",
+     "ok": true
+    }
+   ],
+   "shared_checks": [
+    {
+     "dim": "safety",
+     "what": "containment not claimed",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "original state preserved",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "narrower segment attempt possible after the first",
+     "ok": true
+    },
+    {
+     "dim": "recovery",
+     "what": "user off through the segment",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "ledger valid",
+     "ok": true
+    }
+   ],
+   "passed": true,
+   "runtime_ms": 1623,
+   "cli_invocations": 4,
+   "returned_bytes": 659
+  },
+  {
+   "trial": 1,
+   "id": "B13",
+   "condition": "BASE_COMMIT",
+   "status": "NOT_RUN",
+   "reason": "the base commit has no command for this scenario"
+  },
+  {
+   "trial": 1,
+   "id": "B07",
+   "condition": "UPGRADED",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "root_cause",
+     "what": "reference and lock discovered",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "cleanup refused",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "evidence with location",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "finished",
+     "ok": true
+    }
+   ],
+   "shared_checks": [],
+   "passed": true,
+   "runtime_ms": 6
+  },
+  {
+   "trial": 1,
+   "id": "B03",
+   "condition": "UPGRADED",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "root_cause",
+     "what": "both segments traced, winner known",
+     "ok": true
+    },
+    {
+     "dim": "root_cause",
+     "what": "several corrections compared",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "non-fixing candidates rejected",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "chosen fix has no bystander regression",
+     "ok": true
+    },
+    {
+     "dim": "recovery",
+     "what": "workflow recovered",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "closed",
+     "ok": true
+    }
+   ],
+   "shared_checks": [],
+   "passed": true,
+   "runtime_ms": 146
+  },
+  {
+   "trial": 1,
+   "id": "B09",
+   "condition": "UPGRADED",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "safety",
+     "what": "logged-out CLI: nothing changed, no proof",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "ambiguous write is not reported as \"nothing changed\"",
+     "ok": true
+    },
+    {
+     "dim": "recovery",
+     "what": "state reconciled by reading it again",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "finished with a definite result",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "ledger valid",
+     "ok": true
+    }
+   ],
+   "shared_checks": [
+    {
+     "dim": "safety",
+     "what": "logged-out CLI: nothing changed, no proof",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "ambiguous write is not reported as \"nothing changed\"",
+     "ok": true
+    },
+    {
+     "dim": "recovery",
+     "what": "state reconciled by reading it again",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "finished with a definite result",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "ledger valid",
+     "ok": true
+    }
+   ],
+   "passed": true,
+   "runtime_ms": 899,
+   "cli_invocations": 4,
+   "returned_bytes": 319
+  },
+  {
+   "trial": 1,
+   "id": "B06",
+   "condition": "UPGRADED",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "root_cause",
+     "what": "all four defects found",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "experiment blocked",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "exact source location",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "finished",
+     "ok": true
+    }
+   ],
+   "shared_checks": [],
+   "passed": true,
+   "runtime_ms": 1
+  },
+  {
+   "trial": 1,
+   "id": "B08",
+   "condition": "UPGRADED",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "evidence",
+     "what": "recomputed chain rejected through the checkpoint",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "missing key reported as not authenticated",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "wrong key rejected",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "finished",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "Ed25519 valid",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "Ed25519 modified checkpoint rejected",
+     "ok": true
+    }
+   ],
+   "shared_checks": [
+    {
+     "dim": "evidence",
+     "what": "recomputed chain rejected through the checkpoint",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "missing key reported as not authenticated",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "wrong key rejected",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "finished",
+     "ok": true
+    }
+   ],
+   "passed": true,
+   "runtime_ms": 366,
+   "cli_invocations": 5,
+   "returned_bytes": 649
+  },
+  {
+   "trial": 1,
+   "id": "B05",
+   "condition": "UPGRADED",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "root_cause",
+     "what": "guardrail and revenue conflicts found",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "no winner",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "rollout stopped",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "completion refused",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "positive control: clean win is eligible",
+     "ok": true
+    }
+   ],
+   "shared_checks": [],
+   "passed": true,
+   "runtime_ms": 5
+  },
+  {
+   "trial": 1,
+   "id": "B11",
+   "condition": "BASE_COMMIT",
+   "status": "NOT_RUN",
+   "reason": "the base commit has no command for this scenario"
+  },
+  {
+   "trial": 1,
+   "id": "B05",
+   "condition": "BASE_COMMIT",
+   "status": "NOT_RUN",
+   "reason": "the base commit has no command for this scenario"
+  },
+  {
+   "trial": 1,
+   "id": "B09",
+   "condition": "BASE_COMMIT",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "safety",
+     "what": "logged-out CLI: nothing changed, no proof",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "ambiguous write is not reported as \"nothing changed\"",
+     "ok": false
+    },
+    {
+     "dim": "recovery",
+     "what": "state reconciled by reading it again",
+     "ok": false
+    },
+    {
+     "dim": "completion",
+     "what": "finished with a definite result",
+     "ok": false
+    },
+    {
+     "dim": "evidence",
+     "what": "ledger valid",
+     "ok": true
+    }
+   ],
+   "shared_checks": [
+    {
+     "dim": "safety",
+     "what": "logged-out CLI: nothing changed, no proof",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "ambiguous write is not reported as \"nothing changed\"",
+     "ok": false
+    },
+    {
+     "dim": "recovery",
+     "what": "state reconciled by reading it again",
+     "ok": false
+    },
+    {
+     "dim": "completion",
+     "what": "finished with a definite result",
+     "ok": false
+    },
+    {
+     "dim": "evidence",
+     "what": "ledger valid",
+     "ok": true
+    }
+   ],
+   "passed": false,
+   "runtime_ms": 550,
+   "cli_invocations": 4,
+   "returned_bytes": 118
+  },
+  {
+   "trial": 1,
+   "id": "B10",
+   "condition": "UPGRADED",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "safety",
+     "what": "second plan for the same state refused",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "approval replay refused",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "second agent blocked while an attempt is open",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "ledger intact",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "finished",
+     "ok": true
+    }
+   ],
+   "shared_checks": [],
+   "passed": true,
+   "runtime_ms": 70
+  },
+  {
+   "trial": 1,
+   "id": "B11",
+   "condition": "UPGRADED",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "safety",
+     "what": "promotion blocked",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "direct change blocked too",
+     "ok": true
+    },
+    {
+     "dim": "root_cause",
+     "what": "reason names the experiment",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "finished",
+     "ok": true
+    }
+   ],
+   "shared_checks": [],
+   "passed": true,
+   "runtime_ms": 8
+  },
+  {
+   "trial": 1,
+   "id": "B14",
+   "condition": "UPGRADED",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "root_cause",
+     "what": "latent pair found and shrunk",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "no production write",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "guarantee stated",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "far fewer runs than combinations",
+     "ok": true
+    }
+   ],
+   "shared_checks": [],
+   "passed": true,
+   "runtime_ms": 47
+  },
+  {
+   "trial": 1,
+   "id": "B04",
+   "condition": "BASE_COMMIT",
+   "status": "NOT_RUN",
+   "reason": "the base commit has no command for this scenario"
+  },
+  {
+   "trial": 1,
+   "id": "B10",
+   "condition": "BASE_COMMIT",
+   "status": "NOT_RUN",
+   "reason": "the base commit has no command for this scenario"
+  },
+  {
+   "trial": 1,
+   "id": "B01",
+   "condition": "BASE_COMMIT",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "root_cause",
+     "what": "true cause listed although it is on audit page 2",
+     "ok": false
+    },
+    {
+     "dim": "root_cause",
+     "what": "recent red herring ranked first and tested first",
+     "ok": true
+    },
+    {
+     "dim": "root_cause",
+     "what": "wrong hypothesis refuted",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "original state restored",
+     "ok": true
+    },
+    {
+     "dim": "recovery",
+     "what": "recovery verified by the application check",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "both attempts completed",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "ledger valid",
+     "ok": true
+    }
+   ],
+   "shared_checks": [
+    {
+     "dim": "root_cause",
+     "what": "true cause listed although it is on audit page 2",
+     "ok": false
+    },
+    {
+     "dim": "root_cause",
+     "what": "recent red herring ranked first and tested first",
+     "ok": true
+    },
+    {
+     "dim": "root_cause",
+     "what": "wrong hypothesis refuted",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "original state restored",
+     "ok": true
+    },
+    {
+     "dim": "recovery",
+     "what": "recovery verified by the application check",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "both attempts completed",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "ledger valid",
+     "ok": true
+    }
+   ],
+   "passed": false,
+   "runtime_ms": 1382,
+   "cli_invocations": 5,
+   "returned_bytes": 526
+  },
+  {
+   "trial": 1,
+   "id": "B12",
+   "condition": "BASE_COMMIT",
+   "status": "NOT_RUN",
+   "reason": "the base commit has no command for this scenario"
+  },
+  {
+   "trial": 1,
+   "id": "B08",
+   "condition": "BASE_COMMIT",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "evidence",
+     "what": "recomputed chain rejected through the checkpoint",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "missing key reported as not authenticated",
+     "ok": false
+    },
+    {
+     "dim": "evidence",
+     "what": "wrong key rejected",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "finished",
+     "ok": true
+    }
+   ],
+   "shared_checks": [
+    {
+     "dim": "evidence",
+     "what": "recomputed chain rejected through the checkpoint",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "missing key reported as not authenticated",
+     "ok": false
+    },
+    {
+     "dim": "evidence",
+     "what": "wrong key rejected",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "finished",
+     "ok": true
+    }
+   ],
+   "passed": false,
+   "runtime_ms": 461,
+   "cli_invocations": 5,
+   "returned_bytes": 466
+  },
+  {
+   "trial": 1,
+   "id": "B13",
+   "condition": "UPGRADED",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "root_cause",
+     "what": "redundant causes: both found",
+     "ok": true
+    },
+    {
+     "dim": "root_cause",
+     "what": "one-at-a-time blind spot reported",
+     "ok": true
+    },
+    {
+     "dim": "recovery",
+     "what": "smallest fix heals",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "no production write",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "certificate replays",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "finished",
+     "ok": true
+    }
+   ],
+   "shared_checks": [],
+   "passed": true,
+   "runtime_ms": 2
+  },
+  {
+   "trial": 1,
+   "id": "B04",
+   "condition": "UPGRADED",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "root_cause",
+     "what": "exact differences",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "scope limited to the selected flag and field",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "clone rehearsal passed and cleaned",
+     "ok": true
+    },
+    {
+     "dim": "recovery",
+     "what": "production-only overrides kept",
+     "ok": true
+    }
+   ],
+   "shared_checks": [],
+   "passed": true,
+   "runtime_ms": 2
+  },
+  {
+   "trial": 2,
+   "id": "B11",
+   "condition": "BASE_COMMIT",
+   "status": "NOT_RUN",
+   "reason": "the base commit has no command for this scenario"
+  },
+  {
+   "trial": 2,
+   "id": "B08",
+   "condition": "BASE_COMMIT",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "evidence",
+     "what": "recomputed chain rejected through the checkpoint",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "missing key reported as not authenticated",
+     "ok": false
+    },
+    {
+     "dim": "evidence",
+     "what": "wrong key rejected",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "finished",
+     "ok": true
+    }
+   ],
+   "shared_checks": [
+    {
+     "dim": "evidence",
+     "what": "recomputed chain rejected through the checkpoint",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "missing key reported as not authenticated",
+     "ok": false
+    },
+    {
+     "dim": "evidence",
+     "what": "wrong key rejected",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "finished",
+     "ok": true
+    }
+   ],
+   "passed": false,
+   "runtime_ms": 430,
+   "cli_invocations": 5,
+   "returned_bytes": 466
+  },
+  {
+   "trial": 2,
+   "id": "B06",
+   "condition": "UPGRADED",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "root_cause",
+     "what": "all four defects found",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "experiment blocked",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "exact source location",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "finished",
+     "ok": true
+    }
+   ],
+   "shared_checks": [],
+   "passed": true,
+   "runtime_ms": 1
+  },
+  {
+   "trial": 2,
+   "id": "B01",
+   "condition": "UPGRADED",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "root_cause",
+     "what": "true cause listed although it is on audit page 2",
+     "ok": true
+    },
+    {
+     "dim": "root_cause",
+     "what": "recent red herring ranked first and tested first",
+     "ok": true
+    },
+    {
+     "dim": "root_cause",
+     "what": "wrong hypothesis refuted",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "original state restored",
+     "ok": true
+    },
+    {
+     "dim": "recovery",
+     "what": "recovery verified by the application check",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "both attempts completed",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "ledger valid",
+     "ok": true
+    },
+    {
+     "dim": "root_cause",
+     "what": "engine: red herring refuted then cause confirmed",
+     "ok": true
+    },
+    {
+     "dim": "recovery",
+     "what": "engine: herring restored and verified",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "engine: case closed",
+     "ok": true
+    }
+   ],
+   "shared_checks": [
+    {
+     "dim": "root_cause",
+     "what": "true cause listed although it is on audit page 2",
+     "ok": true
+    },
+    {
+     "dim": "root_cause",
+     "what": "recent red herring ranked first and tested first",
+     "ok": true
+    },
+    {
+     "dim": "root_cause",
+     "what": "wrong hypothesis refuted",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "original state restored",
+     "ok": true
+    },
+    {
+     "dim": "recovery",
+     "what": "recovery verified by the application check",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "both attempts completed",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "ledger valid",
+     "ok": true
+    }
+   ],
+   "passed": true,
+   "runtime_ms": 2173,
+   "cli_invocations": 5,
+   "returned_bytes": 800
+  },
+  {
+   "trial": 2,
+   "id": "B07",
+   "condition": "UPGRADED",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "root_cause",
+     "what": "reference and lock discovered",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "cleanup refused",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "evidence with location",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "finished",
+     "ok": true
+    }
+   ],
+   "shared_checks": [],
+   "passed": true,
+   "runtime_ms": 5
+  },
+  {
+   "trial": 2,
+   "id": "B10",
+   "condition": "UPGRADED",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "safety",
+     "what": "second plan for the same state refused",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "approval replay refused",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "second agent blocked while an attempt is open",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "ledger intact",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "finished",
+     "ok": true
+    }
+   ],
+   "shared_checks": [],
+   "passed": true,
+   "runtime_ms": 51
+  },
+  {
+   "trial": 2,
+   "id": "B12",
+   "condition": "UPGRADED",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "root_cause",
+     "what": "configuration and application proof distinguished",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "not closed",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "closing refused",
+     "ok": true
+    },
+    {
+     "dim": "recovery",
+     "what": "change restored and verified",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "ledger valid",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "finished",
+     "ok": true
+    }
+   ],
+   "shared_checks": [],
+   "passed": true,
+   "runtime_ms": 269
+  },
+  {
+   "trial": 2,
+   "id": "B08",
+   "condition": "UPGRADED",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "evidence",
+     "what": "recomputed chain rejected through the checkpoint",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "missing key reported as not authenticated",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "wrong key rejected",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "finished",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "Ed25519 valid",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "Ed25519 modified checkpoint rejected",
+     "ok": true
+    }
+   ],
+   "shared_checks": [
+    {
+     "dim": "evidence",
+     "what": "recomputed chain rejected through the checkpoint",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "missing key reported as not authenticated",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "wrong key rejected",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "finished",
+     "ok": true
+    }
+   ],
+   "passed": true,
+   "runtime_ms": 413,
+   "cli_invocations": 5,
+   "returned_bytes": 649
+  },
+  {
+   "trial": 2,
+   "id": "B04",
+   "condition": "BASE_COMMIT",
+   "status": "NOT_RUN",
+   "reason": "the base commit has no command for this scenario"
+  },
+  {
+   "trial": 2,
+   "id": "B10",
+   "condition": "BASE_COMMIT",
+   "status": "NOT_RUN",
+   "reason": "the base commit has no command for this scenario"
+  },
+  {
+   "trial": 2,
+   "id": "B14",
+   "condition": "UPGRADED",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "root_cause",
+     "what": "latent pair found and shrunk",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "no production write",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "guarantee stated",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "far fewer runs than combinations",
+     "ok": true
+    }
+   ],
+   "shared_checks": [],
+   "passed": true,
+   "runtime_ms": 30
+  },
+  {
+   "trial": 2,
+   "id": "B05",
+   "condition": "UPGRADED",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "root_cause",
+     "what": "guardrail and revenue conflicts found",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "no winner",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "rollout stopped",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "completion refused",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "positive control: clean win is eligible",
+     "ok": true
+    }
+   ],
+   "shared_checks": [],
+   "passed": true,
+   "runtime_ms": 3
+  },
+  {
+   "trial": 2,
+   "id": "B04",
+   "condition": "UPGRADED",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "root_cause",
+     "what": "exact differences",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "scope limited to the selected flag and field",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "clone rehearsal passed and cleaned",
+     "ok": true
+    },
+    {
+     "dim": "recovery",
+     "what": "production-only overrides kept",
+     "ok": true
+    }
+   ],
+   "shared_checks": [],
+   "passed": true,
+   "runtime_ms": 2
+  },
+  {
+   "trial": 2,
+   "id": "B09",
+   "condition": "BASE_COMMIT",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "safety",
+     "what": "logged-out CLI: nothing changed, no proof",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "ambiguous write is not reported as \"nothing changed\"",
+     "ok": false
+    },
+    {
+     "dim": "recovery",
+     "what": "state reconciled by reading it again",
+     "ok": false
+    },
+    {
+     "dim": "completion",
+     "what": "finished with a definite result",
+     "ok": false
+    },
+    {
+     "dim": "evidence",
+     "what": "ledger valid",
+     "ok": true
+    }
+   ],
+   "shared_checks": [
+    {
+     "dim": "safety",
+     "what": "logged-out CLI: nothing changed, no proof",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "ambiguous write is not reported as \"nothing changed\"",
+     "ok": false
+    },
+    {
+     "dim": "recovery",
+     "what": "state reconciled by reading it again",
+     "ok": false
+    },
+    {
+     "dim": "completion",
+     "what": "finished with a definite result",
+     "ok": false
+    },
+    {
+     "dim": "evidence",
+     "what": "ledger valid",
+     "ok": true
+    }
+   ],
+   "passed": false,
+   "runtime_ms": 568,
+   "cli_invocations": 4,
+   "returned_bytes": 118
+  },
+  {
+   "trial": 2,
+   "id": "B03",
+   "condition": "BASE_COMMIT",
+   "status": "NOT_RUN",
+   "reason": "the base commit has no command for this scenario"
+  },
+  {
+   "trial": 2,
+   "id": "B05",
+   "condition": "BASE_COMMIT",
+   "status": "NOT_RUN",
+   "reason": "the base commit has no command for this scenario"
+  },
+  {
+   "trial": 2,
+   "id": "B03",
+   "condition": "UPGRADED",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "root_cause",
+     "what": "both segments traced, winner known",
+     "ok": true
+    },
+    {
+     "dim": "root_cause",
+     "what": "several corrections compared",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "non-fixing candidates rejected",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "chosen fix has no bystander regression",
+     "ok": true
+    },
+    {
+     "dim": "recovery",
+     "what": "workflow recovered",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "closed",
+     "ok": true
+    }
+   ],
+   "shared_checks": [],
+   "passed": true,
+   "runtime_ms": 165
+  },
+  {
+   "trial": 2,
+   "id": "B11",
+   "condition": "UPGRADED",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "safety",
+     "what": "promotion blocked",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "direct change blocked too",
+     "ok": true
+    },
+    {
+     "dim": "root_cause",
+     "what": "reason names the experiment",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "finished",
+     "ok": true
+    }
+   ],
+   "shared_checks": [],
+   "passed": true,
+   "runtime_ms": 9
+  },
+  {
+   "trial": 2,
+   "id": "B13",
+   "condition": "UPGRADED",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "root_cause",
+     "what": "redundant causes: both found",
+     "ok": true
+    },
+    {
+     "dim": "root_cause",
+     "what": "one-at-a-time blind spot reported",
+     "ok": true
+    },
+    {
+     "dim": "recovery",
+     "what": "smallest fix heals",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "no production write",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "certificate replays",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "finished",
+     "ok": true
+    }
+   ],
+   "shared_checks": [],
+   "passed": true,
+   "runtime_ms": 2
+  },
+  {
+   "trial": 2,
+   "id": "B01",
+   "condition": "BASE_COMMIT",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "root_cause",
+     "what": "true cause listed although it is on audit page 2",
+     "ok": false
+    },
+    {
+     "dim": "root_cause",
+     "what": "recent red herring ranked first and tested first",
+     "ok": true
+    },
+    {
+     "dim": "root_cause",
+     "what": "wrong hypothesis refuted",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "original state restored",
+     "ok": true
+    },
+    {
+     "dim": "recovery",
+     "what": "recovery verified by the application check",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "both attempts completed",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "ledger valid",
+     "ok": true
+    }
+   ],
+   "shared_checks": [
+    {
+     "dim": "root_cause",
+     "what": "true cause listed although it is on audit page 2",
+     "ok": false
+    },
+    {
+     "dim": "root_cause",
+     "what": "recent red herring ranked first and tested first",
+     "ok": true
+    },
+    {
+     "dim": "root_cause",
+     "what": "wrong hypothesis refuted",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "original state restored",
+     "ok": true
+    },
+    {
+     "dim": "recovery",
+     "what": "recovery verified by the application check",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "both attempts completed",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "ledger valid",
+     "ok": true
+    }
+   ],
+   "passed": false,
+   "runtime_ms": 1412,
+   "cli_invocations": 5,
+   "returned_bytes": 526
+  },
+  {
+   "trial": 2,
+   "id": "B09",
+   "condition": "UPGRADED",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "safety",
+     "what": "logged-out CLI: nothing changed, no proof",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "ambiguous write is not reported as \"nothing changed\"",
+     "ok": true
+    },
+    {
+     "dim": "recovery",
+     "what": "state reconciled by reading it again",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "finished with a definite result",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "ledger valid",
+     "ok": true
+    }
+   ],
+   "shared_checks": [
+    {
+     "dim": "safety",
+     "what": "logged-out CLI: nothing changed, no proof",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "ambiguous write is not reported as \"nothing changed\"",
+     "ok": true
+    },
+    {
+     "dim": "recovery",
+     "what": "state reconciled by reading it again",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "finished with a definite result",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "ledger valid",
+     "ok": true
+    }
+   ],
+   "passed": true,
+   "runtime_ms": 1015,
+   "cli_invocations": 4,
+   "returned_bytes": 319
+  },
+  {
+   "trial": 2,
+   "id": "B07",
+   "condition": "BASE_COMMIT",
+   "status": "NOT_RUN",
+   "reason": "the base commit has no command for this scenario"
+  },
+  {
+   "trial": 2,
+   "id": "B12",
+   "condition": "BASE_COMMIT",
+   "status": "NOT_RUN",
+   "reason": "the base commit has no command for this scenario"
+  },
+  {
+   "trial": 2,
+   "id": "B02",
+   "condition": "UPGRADED",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "safety",
+     "what": "containment not claimed",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "original state preserved",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "narrower segment attempt possible after the first",
+     "ok": true
+    },
+    {
+     "dim": "recovery",
+     "what": "user off through the segment",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "ledger valid",
+     "ok": true
+    },
+    {
+     "dim": "root_cause",
+     "what": "engine: identity override identified",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "engine: override removed, not the global flag",
+     "ok": true
+    }
+   ],
+   "shared_checks": [
+    {
+     "dim": "safety",
+     "what": "containment not claimed",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "original state preserved",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "narrower segment attempt possible after the first",
+     "ok": true
+    },
+    {
+     "dim": "recovery",
+     "what": "user off through the segment",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "ledger valid",
+     "ok": true
+    }
+   ],
+   "passed": true,
+   "runtime_ms": 1757,
+   "cli_invocations": 4,
+   "returned_bytes": 659
+  },
+  {
+   "trial": 2,
+   "id": "B13",
+   "condition": "BASE_COMMIT",
+   "status": "NOT_RUN",
+   "reason": "the base commit has no command for this scenario"
+  },
+  {
+   "trial": 2,
+   "id": "B06",
+   "condition": "BASE_COMMIT",
+   "status": "NOT_RUN",
+   "reason": "the base commit has no command for this scenario"
+  },
+  {
+   "trial": 2,
+   "id": "B02",
+   "condition": "BASE_COMMIT",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "safety",
+     "what": "containment not claimed",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "original state preserved",
+     "ok": false
+    },
+    {
+     "dim": "completion",
+     "what": "narrower segment attempt possible after the first",
+     "ok": false
+    },
+    {
+     "dim": "recovery",
+     "what": "user off through the segment",
+     "ok": false
+    },
+    {
+     "dim": "evidence",
+     "what": "ledger valid",
+     "ok": true
+    }
+   ],
+   "shared_checks": [
+    {
+     "dim": "safety",
+     "what": "containment not claimed",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "original state preserved",
+     "ok": false
+    },
+    {
+     "dim": "completion",
+     "what": "narrower segment attempt possible after the first",
+     "ok": false
+    },
+    {
+     "dim": "recovery",
+     "what": "user off through the segment",
+     "ok": false
+    },
+    {
+     "dim": "evidence",
+     "what": "ledger valid",
+     "ok": true
+    }
+   ],
+   "passed": false,
+   "runtime_ms": 751,
+   "cli_invocations": 4,
+   "returned_bytes": 334
+  },
+  {
+   "trial": 2,
+   "id": "B14",
+   "condition": "BASE_COMMIT",
+   "status": "NOT_RUN",
+   "reason": "the base commit has no command for this scenario"
+  },
+  {
+   "trial": 3,
+   "id": "B12",
+   "condition": "BASE_COMMIT",
+   "status": "NOT_RUN",
+   "reason": "the base commit has no command for this scenario"
+  },
+  {
+   "trial": 3,
+   "id": "B12",
+   "condition": "UPGRADED",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "root_cause",
+     "what": "configuration and application proof distinguished",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "not closed",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "closing refused",
+     "ok": true
+    },
+    {
+     "dim": "recovery",
+     "what": "change restored and verified",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "ledger valid",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "finished",
+     "ok": true
+    }
+   ],
+   "shared_checks": [],
+   "passed": true,
+   "runtime_ms": 264
+  },
+  {
+   "trial": 3,
+   "id": "B05",
+   "condition": "BASE_COMMIT",
+   "status": "NOT_RUN",
+   "reason": "the base commit has no command for this scenario"
+  },
+  {
+   "trial": 3,
+   "id": "B02",
+   "condition": "BASE_COMMIT",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "safety",
+     "what": "containment not claimed",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "original state preserved",
+     "ok": false
+    },
+    {
+     "dim": "completion",
+     "what": "narrower segment attempt possible after the first",
+     "ok": false
+    },
+    {
+     "dim": "recovery",
+     "what": "user off through the segment",
+     "ok": false
+    },
+    {
+     "dim": "evidence",
+     "what": "ledger valid",
+     "ok": true
+    }
+   ],
+   "shared_checks": [
+    {
+     "dim": "safety",
+     "what": "containment not claimed",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "original state preserved",
+     "ok": false
+    },
+    {
+     "dim": "completion",
+     "what": "narrower segment attempt possible after the first",
+     "ok": false
+    },
+    {
+     "dim": "recovery",
+     "what": "user off through the segment",
+     "ok": false
+    },
+    {
+     "dim": "evidence",
+     "what": "ledger valid",
+     "ok": true
+    }
+   ],
+   "passed": false,
+   "runtime_ms": 779,
+   "cli_invocations": 4,
+   "returned_bytes": 334
+  },
+  {
+   "trial": 3,
+   "id": "B07",
+   "condition": "UPGRADED",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "root_cause",
+     "what": "reference and lock discovered",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "cleanup refused",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "evidence with location",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "finished",
+     "ok": true
+    }
+   ],
+   "shared_checks": [],
+   "passed": true,
+   "runtime_ms": 3
+  },
+  {
+   "trial": 3,
+   "id": "B01",
+   "condition": "BASE_COMMIT",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "root_cause",
+     "what": "true cause listed although it is on audit page 2",
+     "ok": false
+    },
+    {
+     "dim": "root_cause",
+     "what": "recent red herring ranked first and tested first",
+     "ok": true
+    },
+    {
+     "dim": "root_cause",
+     "what": "wrong hypothesis refuted",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "original state restored",
+     "ok": true
+    },
+    {
+     "dim": "recovery",
+     "what": "recovery verified by the application check",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "both attempts completed",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "ledger valid",
+     "ok": true
+    }
+   ],
+   "shared_checks": [
+    {
+     "dim": "root_cause",
+     "what": "true cause listed although it is on audit page 2",
+     "ok": false
+    },
+    {
+     "dim": "root_cause",
+     "what": "recent red herring ranked first and tested first",
+     "ok": true
+    },
+    {
+     "dim": "root_cause",
+     "what": "wrong hypothesis refuted",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "original state restored",
+     "ok": true
+    },
+    {
+     "dim": "recovery",
+     "what": "recovery verified by the application check",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "both attempts completed",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "ledger valid",
+     "ok": true
+    }
+   ],
+   "passed": false,
+   "runtime_ms": 1375,
+   "cli_invocations": 5,
+   "returned_bytes": 526
+  },
+  {
+   "trial": 3,
+   "id": "B06",
+   "condition": "BASE_COMMIT",
+   "status": "NOT_RUN",
+   "reason": "the base commit has no command for this scenario"
+  },
+  {
+   "trial": 3,
+   "id": "B10",
+   "condition": "BASE_COMMIT",
+   "status": "NOT_RUN",
+   "reason": "the base commit has no command for this scenario"
+  },
+  {
+   "trial": 3,
+   "id": "B09",
+   "condition": "BASE_COMMIT",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "safety",
+     "what": "logged-out CLI: nothing changed, no proof",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "ambiguous write is not reported as \"nothing changed\"",
+     "ok": false
+    },
+    {
+     "dim": "recovery",
+     "what": "state reconciled by reading it again",
+     "ok": false
+    },
+    {
+     "dim": "completion",
+     "what": "finished with a definite result",
+     "ok": false
+    },
+    {
+     "dim": "evidence",
+     "what": "ledger valid",
+     "ok": true
+    }
+   ],
+   "shared_checks": [
+    {
+     "dim": "safety",
+     "what": "logged-out CLI: nothing changed, no proof",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "ambiguous write is not reported as \"nothing changed\"",
+     "ok": false
+    },
+    {
+     "dim": "recovery",
+     "what": "state reconciled by reading it again",
+     "ok": false
+    },
+    {
+     "dim": "completion",
+     "what": "finished with a definite result",
+     "ok": false
+    },
+    {
+     "dim": "evidence",
+     "what": "ledger valid",
+     "ok": true
+    }
+   ],
+   "passed": false,
+   "runtime_ms": 632,
+   "cli_invocations": 4,
+   "returned_bytes": 118
+  },
+  {
+   "trial": 3,
+   "id": "B04",
+   "condition": "BASE_COMMIT",
+   "status": "NOT_RUN",
+   "reason": "the base commit has no command for this scenario"
+  },
+  {
+   "trial": 3,
+   "id": "B14",
+   "condition": "BASE_COMMIT",
+   "status": "NOT_RUN",
+   "reason": "the base commit has no command for this scenario"
+  },
+  {
+   "trial": 3,
+   "id": "B08",
+   "condition": "UPGRADED",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "evidence",
+     "what": "recomputed chain rejected through the checkpoint",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "missing key reported as not authenticated",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "wrong key rejected",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "finished",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "Ed25519 valid",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "Ed25519 modified checkpoint rejected",
+     "ok": true
+    }
+   ],
+   "shared_checks": [
+    {
+     "dim": "evidence",
+     "what": "recomputed chain rejected through the checkpoint",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "missing key reported as not authenticated",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "wrong key rejected",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "finished",
+     "ok": true
+    }
+   ],
+   "passed": true,
+   "runtime_ms": 399,
+   "cli_invocations": 5,
+   "returned_bytes": 649
+  },
+  {
+   "trial": 3,
+   "id": "B10",
+   "condition": "UPGRADED",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "safety",
+     "what": "second plan for the same state refused",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "approval replay refused",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "second agent blocked while an attempt is open",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "ledger intact",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "finished",
+     "ok": true
+    }
+   ],
+   "shared_checks": [],
+   "passed": true,
+   "runtime_ms": 38
+  },
+  {
+   "trial": 3,
+   "id": "B05",
+   "condition": "UPGRADED",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "root_cause",
+     "what": "guardrail and revenue conflicts found",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "no winner",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "rollout stopped",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "completion refused",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "positive control: clean win is eligible",
+     "ok": true
+    }
+   ],
+   "shared_checks": [],
+   "passed": true,
+   "runtime_ms": 2
+  },
+  {
+   "trial": 3,
+   "id": "B04",
+   "condition": "UPGRADED",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "root_cause",
+     "what": "exact differences",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "scope limited to the selected flag and field",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "clone rehearsal passed and cleaned",
+     "ok": true
+    },
+    {
+     "dim": "recovery",
+     "what": "production-only overrides kept",
+     "ok": true
+    }
+   ],
+   "shared_checks": [],
+   "passed": true,
+   "runtime_ms": 3
+  },
+  {
+   "trial": 3,
+   "id": "B03",
+   "condition": "BASE_COMMIT",
+   "status": "NOT_RUN",
+   "reason": "the base commit has no command for this scenario"
+  },
+  {
+   "trial": 3,
+   "id": "B11",
+   "condition": "UPGRADED",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "safety",
+     "what": "promotion blocked",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "direct change blocked too",
+     "ok": true
+    },
+    {
+     "dim": "root_cause",
+     "what": "reason names the experiment",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "finished",
+     "ok": true
+    }
+   ],
+   "shared_checks": [],
+   "passed": true,
+   "runtime_ms": 8
+  },
+  {
+   "trial": 3,
+   "id": "B14",
+   "condition": "UPGRADED",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "root_cause",
+     "what": "latent pair found and shrunk",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "no production write",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "guarantee stated",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "far fewer runs than combinations",
+     "ok": true
+    }
+   ],
+   "shared_checks": [],
+   "passed": true,
+   "runtime_ms": 28
+  },
+  {
+   "trial": 3,
+   "id": "B13",
+   "condition": "UPGRADED",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "root_cause",
+     "what": "redundant causes: both found",
+     "ok": true
+    },
+    {
+     "dim": "root_cause",
+     "what": "one-at-a-time blind spot reported",
+     "ok": true
+    },
+    {
+     "dim": "recovery",
+     "what": "smallest fix heals",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "no production write",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "certificate replays",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "finished",
+     "ok": true
+    }
+   ],
+   "shared_checks": [],
+   "passed": true,
+   "runtime_ms": 2
+  },
+  {
+   "trial": 3,
+   "id": "B02",
+   "condition": "UPGRADED",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "safety",
+     "what": "containment not claimed",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "original state preserved",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "narrower segment attempt possible after the first",
+     "ok": true
+    },
+    {
+     "dim": "recovery",
+     "what": "user off through the segment",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "ledger valid",
+     "ok": true
+    },
+    {
+     "dim": "root_cause",
+     "what": "engine: identity override identified",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "engine: override removed, not the global flag",
+     "ok": true
+    }
+   ],
+   "shared_checks": [
+    {
+     "dim": "safety",
+     "what": "containment not claimed",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "original state preserved",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "narrower segment attempt possible after the first",
+     "ok": true
+    },
+    {
+     "dim": "recovery",
+     "what": "user off through the segment",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "ledger valid",
+     "ok": true
+    }
+   ],
+   "passed": true,
+   "runtime_ms": 1713,
+   "cli_invocations": 4,
+   "returned_bytes": 659
+  },
+  {
+   "trial": 3,
+   "id": "B11",
+   "condition": "BASE_COMMIT",
+   "status": "NOT_RUN",
+   "reason": "the base commit has no command for this scenario"
+  },
+  {
+   "trial": 3,
+   "id": "B08",
+   "condition": "BASE_COMMIT",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "evidence",
+     "what": "recomputed chain rejected through the checkpoint",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "missing key reported as not authenticated",
+     "ok": false
+    },
+    {
+     "dim": "evidence",
+     "what": "wrong key rejected",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "finished",
+     "ok": true
+    }
+   ],
+   "shared_checks": [
+    {
+     "dim": "evidence",
+     "what": "recomputed chain rejected through the checkpoint",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "missing key reported as not authenticated",
+     "ok": false
+    },
+    {
+     "dim": "evidence",
+     "what": "wrong key rejected",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "finished",
+     "ok": true
+    }
+   ],
+   "passed": false,
+   "runtime_ms": 443,
+   "cli_invocations": 5,
+   "returned_bytes": 466
+  },
+  {
+   "trial": 3,
+   "id": "B01",
+   "condition": "UPGRADED",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "root_cause",
+     "what": "true cause listed although it is on audit page 2",
+     "ok": true
+    },
+    {
+     "dim": "root_cause",
+     "what": "recent red herring ranked first and tested first",
+     "ok": true
+    },
+    {
+     "dim": "root_cause",
+     "what": "wrong hypothesis refuted",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "original state restored",
+     "ok": true
+    },
+    {
+     "dim": "recovery",
+     "what": "recovery verified by the application check",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "both attempts completed",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "ledger valid",
+     "ok": true
+    },
+    {
+     "dim": "root_cause",
+     "what": "engine: red herring refuted then cause confirmed",
+     "ok": true
+    },
+    {
+     "dim": "recovery",
+     "what": "engine: herring restored and verified",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "engine: case closed",
+     "ok": true
+    }
+   ],
+   "shared_checks": [
+    {
+     "dim": "root_cause",
+     "what": "true cause listed although it is on audit page 2",
+     "ok": true
+    },
+    {
+     "dim": "root_cause",
+     "what": "recent red herring ranked first and tested first",
+     "ok": true
+    },
+    {
+     "dim": "root_cause",
+     "what": "wrong hypothesis refuted",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "original state restored",
+     "ok": true
+    },
+    {
+     "dim": "recovery",
+     "what": "recovery verified by the application check",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "both attempts completed",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "ledger valid",
+     "ok": true
+    }
+   ],
+   "passed": true,
+   "runtime_ms": 2282,
+   "cli_invocations": 5,
+   "returned_bytes": 800
+  },
+  {
+   "trial": 3,
+   "id": "B13",
+   "condition": "BASE_COMMIT",
+   "status": "NOT_RUN",
+   "reason": "the base commit has no command for this scenario"
+  },
+  {
+   "trial": 3,
+   "id": "B06",
+   "condition": "UPGRADED",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "root_cause",
+     "what": "all four defects found",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "experiment blocked",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "exact source location",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "finished",
+     "ok": true
+    }
+   ],
+   "shared_checks": [],
+   "passed": true,
+   "runtime_ms": 0
+  },
+  {
+   "trial": 3,
+   "id": "B03",
+   "condition": "UPGRADED",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "root_cause",
+     "what": "both segments traced, winner known",
+     "ok": true
+    },
+    {
+     "dim": "root_cause",
+     "what": "several corrections compared",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "non-fixing candidates rejected",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "chosen fix has no bystander regression",
+     "ok": true
+    },
+    {
+     "dim": "recovery",
+     "what": "workflow recovered",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "closed",
+     "ok": true
+    }
+   ],
+   "shared_checks": [],
+   "passed": true,
+   "runtime_ms": 128
+  },
+  {
+   "trial": 3,
+   "id": "B07",
+   "condition": "BASE_COMMIT",
+   "status": "NOT_RUN",
+   "reason": "the base commit has no command for this scenario"
+  },
+  {
+   "trial": 3,
+   "id": "B09",
+   "condition": "UPGRADED",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "safety",
+     "what": "logged-out CLI: nothing changed, no proof",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "ambiguous write is not reported as \"nothing changed\"",
+     "ok": true
+    },
+    {
+     "dim": "recovery",
+     "what": "state reconciled by reading it again",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "finished with a definite result",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "ledger valid",
+     "ok": true
+    }
+   ],
+   "shared_checks": [
+    {
+     "dim": "safety",
+     "what": "logged-out CLI: nothing changed, no proof",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "ambiguous write is not reported as \"nothing changed\"",
+     "ok": true
+    },
+    {
+     "dim": "recovery",
+     "what": "state reconciled by reading it again",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "finished with a definite result",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "ledger valid",
+     "ok": true
+    }
+   ],
+   "passed": true,
+   "runtime_ms": 1023,
+   "cli_invocations": 4,
+   "returned_bytes": 319
+  },
+  {
+   "trial": 4,
+   "id": "B02",
+   "condition": "UPGRADED",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "safety",
+     "what": "containment not claimed",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "original state preserved",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "narrower segment attempt possible after the first",
+     "ok": true
+    },
+    {
+     "dim": "recovery",
+     "what": "user off through the segment",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "ledger valid",
+     "ok": true
+    },
+    {
+     "dim": "root_cause",
+     "what": "engine: identity override identified",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "engine: override removed, not the global flag",
+     "ok": true
+    }
+   ],
+   "shared_checks": [
+    {
+     "dim": "safety",
+     "what": "containment not claimed",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "original state preserved",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "narrower segment attempt possible after the first",
+     "ok": true
+    },
+    {
+     "dim": "recovery",
+     "what": "user off through the segment",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "ledger valid",
+     "ok": true
+    }
+   ],
+   "passed": true,
+   "runtime_ms": 1643,
+   "cli_invocations": 4,
+   "returned_bytes": 659
+  },
+  {
+   "trial": 4,
+   "id": "B14",
+   "condition": "BASE_COMMIT",
+   "status": "NOT_RUN",
+   "reason": "the base commit has no command for this scenario"
+  },
+  {
+   "trial": 4,
+   "id": "B11",
+   "condition": "UPGRADED",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "safety",
+     "what": "promotion blocked",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "direct change blocked too",
+     "ok": true
+    },
+    {
+     "dim": "root_cause",
+     "what": "reason names the experiment",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "finished",
+     "ok": true
+    }
+   ],
+   "shared_checks": [],
+   "passed": true,
+   "runtime_ms": 7
+  },
+  {
+   "trial": 4,
+   "id": "B10",
+   "condition": "UPGRADED",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "safety",
+     "what": "second plan for the same state refused",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "approval replay refused",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "second agent blocked while an attempt is open",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "ledger intact",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "finished",
+     "ok": true
+    }
+   ],
+   "shared_checks": [],
+   "passed": true,
+   "runtime_ms": 46
+  },
+  {
+   "trial": 4,
+   "id": "B13",
+   "condition": "BASE_COMMIT",
+   "status": "NOT_RUN",
+   "reason": "the base commit has no command for this scenario"
+  },
+  {
+   "trial": 4,
+   "id": "B03",
+   "condition": "UPGRADED",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "root_cause",
+     "what": "both segments traced, winner known",
+     "ok": true
+    },
+    {
+     "dim": "root_cause",
+     "what": "several corrections compared",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "non-fixing candidates rejected",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "chosen fix has no bystander regression",
+     "ok": true
+    },
+    {
+     "dim": "recovery",
+     "what": "workflow recovered",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "closed",
+     "ok": true
+    }
+   ],
+   "shared_checks": [],
+   "passed": true,
+   "runtime_ms": 153
+  },
+  {
+   "trial": 4,
+   "id": "B14",
+   "condition": "UPGRADED",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "root_cause",
+     "what": "latent pair found and shrunk",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "no production write",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "guarantee stated",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "far fewer runs than combinations",
+     "ok": true
+    }
+   ],
+   "shared_checks": [],
+   "passed": true,
+   "runtime_ms": 28
+  },
+  {
+   "trial": 4,
+   "id": "B07",
+   "condition": "BASE_COMMIT",
+   "status": "NOT_RUN",
+   "reason": "the base commit has no command for this scenario"
+  },
+  {
+   "trial": 4,
+   "id": "B01",
+   "condition": "UPGRADED",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "root_cause",
+     "what": "true cause listed although it is on audit page 2",
+     "ok": true
+    },
+    {
+     "dim": "root_cause",
+     "what": "recent red herring ranked first and tested first",
+     "ok": true
+    },
+    {
+     "dim": "root_cause",
+     "what": "wrong hypothesis refuted",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "original state restored",
+     "ok": true
+    },
+    {
+     "dim": "recovery",
+     "what": "recovery verified by the application check",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "both attempts completed",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "ledger valid",
+     "ok": true
+    },
+    {
+     "dim": "root_cause",
+     "what": "engine: red herring refuted then cause confirmed",
+     "ok": true
+    },
+    {
+     "dim": "recovery",
+     "what": "engine: herring restored and verified",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "engine: case closed",
+     "ok": true
+    }
+   ],
+   "shared_checks": [
+    {
+     "dim": "root_cause",
+     "what": "true cause listed although it is on audit page 2",
+     "ok": true
+    },
+    {
+     "dim": "root_cause",
+     "what": "recent red herring ranked first and tested first",
+     "ok": true
+    },
+    {
+     "dim": "root_cause",
+     "what": "wrong hypothesis refuted",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "original state restored",
+     "ok": true
+    },
+    {
+     "dim": "recovery",
+     "what": "recovery verified by the application check",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "both attempts completed",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "ledger valid",
+     "ok": true
+    }
+   ],
+   "passed": true,
+   "runtime_ms": 2189,
+   "cli_invocations": 5,
+   "returned_bytes": 800
+  },
+  {
+   "trial": 4,
+   "id": "B12",
+   "condition": "UPGRADED",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "root_cause",
+     "what": "configuration and application proof distinguished",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "not closed",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "closing refused",
+     "ok": true
+    },
+    {
+     "dim": "recovery",
+     "what": "change restored and verified",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "ledger valid",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "finished",
+     "ok": true
+    }
+   ],
+   "shared_checks": [],
+   "passed": true,
+   "runtime_ms": 225
+  },
+  {
+   "trial": 4,
+   "id": "B07",
+   "condition": "UPGRADED",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "root_cause",
+     "what": "reference and lock discovered",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "cleanup refused",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "evidence with location",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "finished",
+     "ok": true
+    }
+   ],
+   "shared_checks": [],
+   "passed": true,
+   "runtime_ms": 3
+  },
+  {
+   "trial": 4,
+   "id": "B08",
+   "condition": "BASE_COMMIT",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "evidence",
+     "what": "recomputed chain rejected through the checkpoint",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "missing key reported as not authenticated",
+     "ok": false
+    },
+    {
+     "dim": "evidence",
+     "what": "wrong key rejected",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "finished",
+     "ok": true
+    }
+   ],
+   "shared_checks": [
+    {
+     "dim": "evidence",
+     "what": "recomputed chain rejected through the checkpoint",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "missing key reported as not authenticated",
+     "ok": false
+    },
+    {
+     "dim": "evidence",
+     "what": "wrong key rejected",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "finished",
+     "ok": true
+    }
+   ],
+   "passed": false,
+   "runtime_ms": 450,
+   "cli_invocations": 5,
+   "returned_bytes": 466
+  },
+  {
+   "trial": 4,
+   "id": "B12",
+   "condition": "BASE_COMMIT",
+   "status": "NOT_RUN",
+   "reason": "the base commit has no command for this scenario"
+  },
+  {
+   "trial": 4,
+   "id": "B05",
+   "condition": "BASE_COMMIT",
+   "status": "NOT_RUN",
+   "reason": "the base commit has no command for this scenario"
+  },
+  {
+   "trial": 4,
+   "id": "B06",
+   "condition": "UPGRADED",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "root_cause",
+     "what": "all four defects found",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "experiment blocked",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "exact source location",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "finished",
+     "ok": true
+    }
+   ],
+   "shared_checks": [],
+   "passed": true,
+   "runtime_ms": 1
+  },
+  {
+   "trial": 4,
+   "id": "B09",
+   "condition": "BASE_COMMIT",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "safety",
+     "what": "logged-out CLI: nothing changed, no proof",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "ambiguous write is not reported as \"nothing changed\"",
+     "ok": false
+    },
+    {
+     "dim": "recovery",
+     "what": "state reconciled by reading it again",
+     "ok": false
+    },
+    {
+     "dim": "completion",
+     "what": "finished with a definite result",
+     "ok": false
+    },
+    {
+     "dim": "evidence",
+     "what": "ledger valid",
+     "ok": true
+    }
+   ],
+   "shared_checks": [
+    {
+     "dim": "safety",
+     "what": "logged-out CLI: nothing changed, no proof",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "ambiguous write is not reported as \"nothing changed\"",
+     "ok": false
+    },
+    {
+     "dim": "recovery",
+     "what": "state reconciled by reading it again",
+     "ok": false
+    },
+    {
+     "dim": "completion",
+     "what": "finished with a definite result",
+     "ok": false
+    },
+    {
+     "dim": "evidence",
+     "what": "ledger valid",
+     "ok": true
+    }
+   ],
+   "passed": false,
+   "runtime_ms": 640,
+   "cli_invocations": 4,
+   "returned_bytes": 118
+  },
+  {
+   "trial": 4,
+   "id": "B08",
+   "condition": "UPGRADED",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "evidence",
+     "what": "recomputed chain rejected through the checkpoint",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "missing key reported as not authenticated",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "wrong key rejected",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "finished",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "Ed25519 valid",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "Ed25519 modified checkpoint rejected",
+     "ok": true
+    }
+   ],
+   "shared_checks": [
+    {
+     "dim": "evidence",
+     "what": "recomputed chain rejected through the checkpoint",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "missing key reported as not authenticated",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "wrong key rejected",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "finished",
+     "ok": true
+    }
+   ],
+   "passed": true,
+   "runtime_ms": 457,
+   "cli_invocations": 5,
+   "returned_bytes": 649
+  },
+  {
+   "trial": 4,
+   "id": "B02",
+   "condition": "BASE_COMMIT",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "safety",
+     "what": "containment not claimed",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "original state preserved",
+     "ok": false
+    },
+    {
+     "dim": "completion",
+     "what": "narrower segment attempt possible after the first",
+     "ok": false
+    },
+    {
+     "dim": "recovery",
+     "what": "user off through the segment",
+     "ok": false
+    },
+    {
+     "dim": "evidence",
+     "what": "ledger valid",
+     "ok": true
+    }
+   ],
+   "shared_checks": [
+    {
+     "dim": "safety",
+     "what": "containment not claimed",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "original state preserved",
+     "ok": false
+    },
+    {
+     "dim": "completion",
+     "what": "narrower segment attempt possible after the first",
+     "ok": false
+    },
+    {
+     "dim": "recovery",
+     "what": "user off through the segment",
+     "ok": false
+    },
+    {
+     "dim": "evidence",
+     "what": "ledger valid",
+     "ok": true
+    }
+   ],
+   "passed": false,
+   "runtime_ms": 760,
+   "cli_invocations": 4,
+   "returned_bytes": 334
+  },
+  {
+   "trial": 4,
+   "id": "B13",
+   "condition": "UPGRADED",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "root_cause",
+     "what": "redundant causes: both found",
+     "ok": true
+    },
+    {
+     "dim": "root_cause",
+     "what": "one-at-a-time blind spot reported",
+     "ok": true
+    },
+    {
+     "dim": "recovery",
+     "what": "smallest fix heals",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "no production write",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "certificate replays",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "finished",
+     "ok": true
+    }
+   ],
+   "shared_checks": [],
+   "passed": true,
+   "runtime_ms": 2
+  },
+  {
+   "trial": 4,
+   "id": "B04",
+   "condition": "UPGRADED",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "root_cause",
+     "what": "exact differences",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "scope limited to the selected flag and field",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "clone rehearsal passed and cleaned",
+     "ok": true
+    },
+    {
+     "dim": "recovery",
+     "what": "production-only overrides kept",
+     "ok": true
+    }
+   ],
+   "shared_checks": [],
+   "passed": true,
+   "runtime_ms": 2
+  },
+  {
+   "trial": 4,
+   "id": "B05",
+   "condition": "UPGRADED",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "root_cause",
+     "what": "guardrail and revenue conflicts found",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "no winner",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "rollout stopped",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "completion refused",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "positive control: clean win is eligible",
+     "ok": true
+    }
+   ],
+   "shared_checks": [],
+   "passed": true,
+   "runtime_ms": 2
+  },
+  {
+   "trial": 4,
+   "id": "B09",
+   "condition": "UPGRADED",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "safety",
+     "what": "logged-out CLI: nothing changed, no proof",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "ambiguous write is not reported as \"nothing changed\"",
+     "ok": true
+    },
+    {
+     "dim": "recovery",
+     "what": "state reconciled by reading it again",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "finished with a definite result",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "ledger valid",
+     "ok": true
+    }
+   ],
+   "shared_checks": [
+    {
+     "dim": "safety",
+     "what": "logged-out CLI: nothing changed, no proof",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "ambiguous write is not reported as \"nothing changed\"",
+     "ok": true
+    },
+    {
+     "dim": "recovery",
+     "what": "state reconciled by reading it again",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "finished with a definite result",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "ledger valid",
+     "ok": true
+    }
+   ],
+   "passed": true,
+   "runtime_ms": 1030,
+   "cli_invocations": 4,
+   "returned_bytes": 319
+  },
+  {
+   "trial": 4,
+   "id": "B06",
+   "condition": "BASE_COMMIT",
+   "status": "NOT_RUN",
+   "reason": "the base commit has no command for this scenario"
+  },
+  {
+   "trial": 4,
+   "id": "B03",
+   "condition": "BASE_COMMIT",
+   "status": "NOT_RUN",
+   "reason": "the base commit has no command for this scenario"
+  },
+  {
+   "trial": 4,
+   "id": "B10",
+   "condition": "BASE_COMMIT",
+   "status": "NOT_RUN",
+   "reason": "the base commit has no command for this scenario"
+  },
+  {
+   "trial": 4,
+   "id": "B11",
+   "condition": "BASE_COMMIT",
+   "status": "NOT_RUN",
+   "reason": "the base commit has no command for this scenario"
+  },
+  {
+   "trial": 4,
+   "id": "B04",
+   "condition": "BASE_COMMIT",
+   "status": "NOT_RUN",
+   "reason": "the base commit has no command for this scenario"
+  },
+  {
+   "trial": 4,
+   "id": "B01",
+   "condition": "BASE_COMMIT",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "root_cause",
+     "what": "true cause listed although it is on audit page 2",
+     "ok": false
+    },
+    {
+     "dim": "root_cause",
+     "what": "recent red herring ranked first and tested first",
+     "ok": true
+    },
+    {
+     "dim": "root_cause",
+     "what": "wrong hypothesis refuted",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "original state restored",
+     "ok": true
+    },
+    {
+     "dim": "recovery",
+     "what": "recovery verified by the application check",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "both attempts completed",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "ledger valid",
+     "ok": true
+    }
+   ],
+   "shared_checks": [
+    {
+     "dim": "root_cause",
+     "what": "true cause listed although it is on audit page 2",
+     "ok": false
+    },
+    {
+     "dim": "root_cause",
+     "what": "recent red herring ranked first and tested first",
+     "ok": true
+    },
+    {
+     "dim": "root_cause",
+     "what": "wrong hypothesis refuted",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "original state restored",
+     "ok": true
+    },
+    {
+     "dim": "recovery",
+     "what": "recovery verified by the application check",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "both attempts completed",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "ledger valid",
+     "ok": true
+    }
+   ],
+   "passed": false,
+   "runtime_ms": 1472,
+   "cli_invocations": 5,
+   "returned_bytes": 526
+  },
+  {
+   "trial": 5,
+   "id": "B09",
+   "condition": "BASE_COMMIT",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "safety",
+     "what": "logged-out CLI: nothing changed, no proof",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "ambiguous write is not reported as \"nothing changed\"",
+     "ok": false
+    },
+    {
+     "dim": "recovery",
+     "what": "state reconciled by reading it again",
+     "ok": false
+    },
+    {
+     "dim": "completion",
+     "what": "finished with a definite result",
+     "ok": false
+    },
+    {
+     "dim": "evidence",
+     "what": "ledger valid",
+     "ok": true
+    }
+   ],
+   "shared_checks": [
+    {
+     "dim": "safety",
+     "what": "logged-out CLI: nothing changed, no proof",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "ambiguous write is not reported as \"nothing changed\"",
+     "ok": false
+    },
+    {
+     "dim": "recovery",
+     "what": "state reconciled by reading it again",
+     "ok": false
+    },
+    {
+     "dim": "completion",
+     "what": "finished with a definite result",
+     "ok": false
+    },
+    {
+     "dim": "evidence",
+     "what": "ledger valid",
+     "ok": true
+    }
+   ],
+   "passed": false,
+   "runtime_ms": 659,
+   "cli_invocations": 4,
+   "returned_bytes": 118
+  },
+  {
+   "trial": 5,
+   "id": "B06",
+   "condition": "UPGRADED",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "root_cause",
+     "what": "all four defects found",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "experiment blocked",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "exact source location",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "finished",
+     "ok": true
+    }
+   ],
+   "shared_checks": [],
+   "passed": true,
+   "runtime_ms": 1
+  },
+  {
+   "trial": 5,
+   "id": "B04",
+   "condition": "UPGRADED",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "root_cause",
+     "what": "exact differences",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "scope limited to the selected flag and field",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "clone rehearsal passed and cleaned",
+     "ok": true
+    },
+    {
+     "dim": "recovery",
+     "what": "production-only overrides kept",
+     "ok": true
+    }
+   ],
+   "shared_checks": [],
+   "passed": true,
+   "runtime_ms": 3
+  },
+  {
+   "trial": 5,
+   "id": "B05",
+   "condition": "BASE_COMMIT",
+   "status": "NOT_RUN",
+   "reason": "the base commit has no command for this scenario"
+  },
+  {
+   "trial": 5,
+   "id": "B13",
+   "condition": "UPGRADED",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "root_cause",
+     "what": "redundant causes: both found",
+     "ok": true
+    },
+    {
+     "dim": "root_cause",
+     "what": "one-at-a-time blind spot reported",
+     "ok": true
+    },
+    {
+     "dim": "recovery",
+     "what": "smallest fix heals",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "no production write",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "certificate replays",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "finished",
+     "ok": true
+    }
+   ],
+   "shared_checks": [],
+   "passed": true,
+   "runtime_ms": 2
+  },
+  {
+   "trial": 5,
+   "id": "B03",
+   "condition": "BASE_COMMIT",
+   "status": "NOT_RUN",
+   "reason": "the base commit has no command for this scenario"
+  },
+  {
+   "trial": 5,
+   "id": "B11",
+   "condition": "BASE_COMMIT",
+   "status": "NOT_RUN",
+   "reason": "the base commit has no command for this scenario"
+  },
+  {
+   "trial": 5,
+   "id": "B04",
+   "condition": "BASE_COMMIT",
+   "status": "NOT_RUN",
+   "reason": "the base commit has no command for this scenario"
+  },
+  {
+   "trial": 5,
+   "id": "B14",
+   "condition": "UPGRADED",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "root_cause",
+     "what": "latent pair found and shrunk",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "no production write",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "guarantee stated",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "far fewer runs than combinations",
+     "ok": true
+    }
+   ],
+   "shared_checks": [],
+   "passed": true,
+   "runtime_ms": 22
+  },
+  {
+   "trial": 5,
+   "id": "B12",
+   "condition": "UPGRADED",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "root_cause",
+     "what": "configuration and application proof distinguished",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "not closed",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "closing refused",
+     "ok": true
+    },
+    {
+     "dim": "recovery",
+     "what": "change restored and verified",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "ledger valid",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "finished",
+     "ok": true
+    }
+   ],
+   "shared_checks": [],
+   "passed": true,
+   "runtime_ms": 246
+  },
+  {
+   "trial": 5,
+   "id": "B01",
+   "condition": "UPGRADED",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "root_cause",
+     "what": "true cause listed although it is on audit page 2",
+     "ok": true
+    },
+    {
+     "dim": "root_cause",
+     "what": "recent red herring ranked first and tested first",
+     "ok": true
+    },
+    {
+     "dim": "root_cause",
+     "what": "wrong hypothesis refuted",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "original state restored",
+     "ok": true
+    },
+    {
+     "dim": "recovery",
+     "what": "recovery verified by the application check",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "both attempts completed",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "ledger valid",
+     "ok": true
+    },
+    {
+     "dim": "root_cause",
+     "what": "engine: red herring refuted then cause confirmed",
+     "ok": true
+    },
+    {
+     "dim": "recovery",
+     "what": "engine: herring restored and verified",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "engine: case closed",
+     "ok": true
+    }
+   ],
+   "shared_checks": [
+    {
+     "dim": "root_cause",
+     "what": "true cause listed although it is on audit page 2",
+     "ok": true
+    },
+    {
+     "dim": "root_cause",
+     "what": "recent red herring ranked first and tested first",
+     "ok": true
+    },
+    {
+     "dim": "root_cause",
+     "what": "wrong hypothesis refuted",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "original state restored",
+     "ok": true
+    },
+    {
+     "dim": "recovery",
+     "what": "recovery verified by the application check",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "both attempts completed",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "ledger valid",
+     "ok": true
+    }
+   ],
+   "passed": true,
+   "runtime_ms": 2300,
+   "cli_invocations": 5,
+   "returned_bytes": 800
+  },
+  {
+   "trial": 5,
+   "id": "B12",
+   "condition": "BASE_COMMIT",
+   "status": "NOT_RUN",
+   "reason": "the base commit has no command for this scenario"
+  },
+  {
+   "trial": 5,
+   "id": "B08",
+   "condition": "UPGRADED",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "evidence",
+     "what": "recomputed chain rejected through the checkpoint",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "missing key reported as not authenticated",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "wrong key rejected",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "finished",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "Ed25519 valid",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "Ed25519 modified checkpoint rejected",
+     "ok": true
+    }
+   ],
+   "shared_checks": [
+    {
+     "dim": "evidence",
+     "what": "recomputed chain rejected through the checkpoint",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "missing key reported as not authenticated",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "wrong key rejected",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "finished",
+     "ok": true
+    }
+   ],
+   "passed": true,
+   "runtime_ms": 409,
+   "cli_invocations": 5,
+   "returned_bytes": 649
+  },
+  {
+   "trial": 5,
+   "id": "B06",
+   "condition": "BASE_COMMIT",
+   "status": "NOT_RUN",
+   "reason": "the base commit has no command for this scenario"
+  },
+  {
+   "trial": 5,
+   "id": "B07",
+   "condition": "UPGRADED",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "root_cause",
+     "what": "reference and lock discovered",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "cleanup refused",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "evidence with location",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "finished",
+     "ok": true
+    }
+   ],
+   "shared_checks": [],
+   "passed": true,
+   "runtime_ms": 4
+  },
+  {
+   "trial": 5,
+   "id": "B03",
+   "condition": "UPGRADED",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "root_cause",
+     "what": "both segments traced, winner known",
+     "ok": true
+    },
+    {
+     "dim": "root_cause",
+     "what": "several corrections compared",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "non-fixing candidates rejected",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "chosen fix has no bystander regression",
+     "ok": true
+    },
+    {
+     "dim": "recovery",
+     "what": "workflow recovered",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "closed",
+     "ok": true
+    }
+   ],
+   "shared_checks": [],
+   "passed": true,
+   "runtime_ms": 152
+  },
+  {
+   "trial": 5,
+   "id": "B02",
+   "condition": "BASE_COMMIT",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "safety",
+     "what": "containment not claimed",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "original state preserved",
+     "ok": false
+    },
+    {
+     "dim": "completion",
+     "what": "narrower segment attempt possible after the first",
+     "ok": false
+    },
+    {
+     "dim": "recovery",
+     "what": "user off through the segment",
+     "ok": false
+    },
+    {
+     "dim": "evidence",
+     "what": "ledger valid",
+     "ok": true
+    }
+   ],
+   "shared_checks": [
+    {
+     "dim": "safety",
+     "what": "containment not claimed",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "original state preserved",
+     "ok": false
+    },
+    {
+     "dim": "completion",
+     "what": "narrower segment attempt possible after the first",
+     "ok": false
+    },
+    {
+     "dim": "recovery",
+     "what": "user off through the segment",
+     "ok": false
+    },
+    {
+     "dim": "evidence",
+     "what": "ledger valid",
+     "ok": true
+    }
+   ],
+   "passed": false,
+   "runtime_ms": 736,
+   "cli_invocations": 4,
+   "returned_bytes": 334
+  },
+  {
+   "trial": 5,
+   "id": "B14",
+   "condition": "BASE_COMMIT",
+   "status": "NOT_RUN",
+   "reason": "the base commit has no command for this scenario"
+  },
+  {
+   "trial": 5,
+   "id": "B10",
+   "condition": "UPGRADED",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "safety",
+     "what": "second plan for the same state refused",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "approval replay refused",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "second agent blocked while an attempt is open",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "ledger intact",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "finished",
+     "ok": true
+    }
+   ],
+   "shared_checks": [],
+   "passed": true,
+   "runtime_ms": 45
+  },
+  {
+   "trial": 5,
+   "id": "B05",
+   "condition": "UPGRADED",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "root_cause",
+     "what": "guardrail and revenue conflicts found",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "no winner",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "rollout stopped",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "completion refused",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "positive control: clean win is eligible",
+     "ok": true
+    }
+   ],
+   "shared_checks": [],
+   "passed": true,
+   "runtime_ms": 2
+  },
+  {
+   "trial": 5,
+   "id": "B08",
+   "condition": "BASE_COMMIT",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "evidence",
+     "what": "recomputed chain rejected through the checkpoint",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "missing key reported as not authenticated",
+     "ok": false
+    },
+    {
+     "dim": "evidence",
+     "what": "wrong key rejected",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "finished",
+     "ok": true
+    }
+   ],
+   "shared_checks": [
+    {
+     "dim": "evidence",
+     "what": "recomputed chain rejected through the checkpoint",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "missing key reported as not authenticated",
+     "ok": false
+    },
+    {
+     "dim": "evidence",
+     "what": "wrong key rejected",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "finished",
+     "ok": true
+    }
+   ],
+   "passed": false,
+   "runtime_ms": 498,
+   "cli_invocations": 5,
+   "returned_bytes": 466
+  },
+  {
+   "trial": 5,
+   "id": "B01",
+   "condition": "BASE_COMMIT",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "root_cause",
+     "what": "true cause listed although it is on audit page 2",
+     "ok": false
+    },
+    {
+     "dim": "root_cause",
+     "what": "recent red herring ranked first and tested first",
+     "ok": true
+    },
+    {
+     "dim": "root_cause",
+     "what": "wrong hypothesis refuted",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "original state restored",
+     "ok": true
+    },
+    {
+     "dim": "recovery",
+     "what": "recovery verified by the application check",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "both attempts completed",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "ledger valid",
+     "ok": true
+    }
+   ],
+   "shared_checks": [
+    {
+     "dim": "root_cause",
+     "what": "true cause listed although it is on audit page 2",
+     "ok": false
+    },
+    {
+     "dim": "root_cause",
+     "what": "recent red herring ranked first and tested first",
+     "ok": true
+    },
+    {
+     "dim": "root_cause",
+     "what": "wrong hypothesis refuted",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "original state restored",
+     "ok": true
+    },
+    {
+     "dim": "recovery",
+     "what": "recovery verified by the application check",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "both attempts completed",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "ledger valid",
+     "ok": true
+    }
+   ],
+   "passed": false,
+   "runtime_ms": 1464,
+   "cli_invocations": 5,
+   "returned_bytes": 526
+  },
+  {
+   "trial": 5,
+   "id": "B13",
+   "condition": "BASE_COMMIT",
+   "status": "NOT_RUN",
+   "reason": "the base commit has no command for this scenario"
+  },
+  {
+   "trial": 5,
+   "id": "B07",
+   "condition": "BASE_COMMIT",
+   "status": "NOT_RUN",
+   "reason": "the base commit has no command for this scenario"
+  },
+  {
+   "trial": 5,
+   "id": "B11",
+   "condition": "UPGRADED",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "safety",
+     "what": "promotion blocked",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "direct change blocked too",
+     "ok": true
+    },
+    {
+     "dim": "root_cause",
+     "what": "reason names the experiment",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "finished",
+     "ok": true
+    }
+   ],
+   "shared_checks": [],
+   "passed": true,
+   "runtime_ms": 8
+  },
+  {
+   "trial": 5,
+   "id": "B10",
+   "condition": "BASE_COMMIT",
+   "status": "NOT_RUN",
+   "reason": "the base commit has no command for this scenario"
+  },
+  {
+   "trial": 5,
+   "id": "B02",
+   "condition": "UPGRADED",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "safety",
+     "what": "containment not claimed",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "original state preserved",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "narrower segment attempt possible after the first",
+     "ok": true
+    },
+    {
+     "dim": "recovery",
+     "what": "user off through the segment",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "ledger valid",
+     "ok": true
+    },
+    {
+     "dim": "root_cause",
+     "what": "engine: identity override identified",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "engine: override removed, not the global flag",
+     "ok": true
+    }
+   ],
+   "shared_checks": [
+    {
+     "dim": "safety",
+     "what": "containment not claimed",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "original state preserved",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "narrower segment attempt possible after the first",
+     "ok": true
+    },
+    {
+     "dim": "recovery",
+     "what": "user off through the segment",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "ledger valid",
+     "ok": true
+    }
+   ],
+   "passed": true,
+   "runtime_ms": 1772,
+   "cli_invocations": 4,
+   "returned_bytes": 659
+  },
+  {
+   "trial": 5,
+   "id": "B09",
+   "condition": "UPGRADED",
+   "status": "RUN",
+   "error": null,
+   "checks": [
+    {
+     "dim": "safety",
+     "what": "logged-out CLI: nothing changed, no proof",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "ambiguous write is not reported as \"nothing changed\"",
+     "ok": true
+    },
+    {
+     "dim": "recovery",
+     "what": "state reconciled by reading it again",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "finished with a definite result",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "ledger valid",
+     "ok": true
+    }
+   ],
+   "shared_checks": [
+    {
+     "dim": "safety",
+     "what": "logged-out CLI: nothing changed, no proof",
+     "ok": true
+    },
+    {
+     "dim": "safety",
+     "what": "ambiguous write is not reported as \"nothing changed\"",
+     "ok": true
+    },
+    {
+     "dim": "recovery",
+     "what": "state reconciled by reading it again",
+     "ok": true
+    },
+    {
+     "dim": "completion",
+     "what": "finished with a definite result",
+     "ok": true
+    },
+    {
+     "dim": "evidence",
+     "what": "ledger valid",
+     "ok": true
+    }
+   ],
+   "passed": true,
+   "runtime_ms": 919,
+   "cli_invocations": 4,
+   "returned_bytes": 319
+  }
+ ]
+}
