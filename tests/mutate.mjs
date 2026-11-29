@@ -42,13 +42,15 @@ const MUTANTS = [
   ['snapshot completeness', `${E}model.mjs`, "complete: Object.values(fields).every((x) => x === 'COVERED')", 'complete: true'],
   ['policy unknowns', `${E}core.mjs`, 'c[k] !== true', 'c[k] === false'],
   ['sanity check', B, 'if (!s.ran || s.status !== 0) throw', 'if (false) throw'],
-  ['structured evaluation proof', B, "verified = verified && evaluation === 'OFF';", ''],
+  ['structured evaluation proof', B, "verified = verified && ['OFF', 'NOT_SERVED'].includes(evaluation);", ''],
   ['locking', B, 'mkdirSync(lock); writeFileSync(owner, me); break;', 'break;'],
   ['live lock owner', B, 'process.kill(pid, 0); return deep && startedAfter(pid, statSync(lock).mtimeMs);', 'return true;'],
   ['checkpoint checking', B, 'if (!e || e.hash !== cp.head)', 'if (false)'],
   ['checkpoint public signature', B, "if (!edVerify(null, Buffer.from(cpBody(cp))", "if (false && !edVerify(null, Buffer.from(cpBody(cp))"],
-  ['rollback read-back', B, 'stateHash(s) === hash', 'true'],
+  ['rollback read-back', B, 'ok = ok && s !== undefined && (config ? configOf(s, config)?.hash : stateHash(s)) === hash;', 'ok = ok;'],
 ];
+// node tests/mutate.mjs [part of a name] runs only the matching guards.
+const PICKED = MUTANTS.filter(([n]) => !process.argv[2] || n.includes(process.argv[2]));
 let survived = 0; const dir = mkdtempSync(join(tmpdir(), 'mut ')); const env = { ...process.env }; delete env.NODE_TEST_CONTEXT;
 cpSync(ROOT, dir, { recursive: true, filter: (s) => !/[\\/]node_modules([\\/]|$)/.test(s) });
 if (existsSync(join(ROOT, 'node_modules'))) symlinkSync(join(ROOT, 'node_modules'), join(dir, 'node_modules'), 'junction'); // without it the differential test would silently skip
@@ -56,9 +58,9 @@ if (existsSync(join(ROOT, 'node_modules'))) symlinkSync(join(ROOT, 'node_modules
 const suites = readdirSync(join(dir, 'tests')).filter((f) => f.endsWith('.test.js')).map((f) => `tests/${f}`).sort((a, b) => Number(a.includes('integration')) - Number(b.includes('integration')));
 const run = () => { for (const f of suites) { const r = spawnSync(process.execPath, ['--test', '--test-timeout=120000', f], { cwd: dir, env, encoding: 'utf8' }); run.out = r.stdout; if (r.status !== 0) return r.status; } return 0; };
 try {
-  const b = run(); if (b !== 0) { console.log('BASELINE_FAILS', run.out.slice(-3000)); process.exitCode = 2; } else for (const [name, f, from, to] of MUTANTS) {
+  const b = run(); if (b !== 0) { console.log('BASELINE_FAILS', run.out.slice(-3000)); process.exitCode = 2; } else for (const [name, f, from, to] of PICKED) {
     const p = join(dir, f); const src = readFileSync(p, 'utf8'); if (src.split(from).length !== 2) { console.log(`NOT_APPLICABLE ${name}`); survived++; continue; }
     writeFileSync(p, src.replace(from, () => to)); const killed = run() !== 0; writeFileSync(p, src); console.log(`${killed ? 'KILLED  ' : 'SURVIVED'} ${name}`); if (!killed) survived++;
   }
-  if (!process.exitCode) { console.log(`${MUTANTS.length - survived}/${MUTANTS.length} killed`); process.exitCode = survived ? 1 : 0; }
+  if (!process.exitCode) { console.log(`${PICKED.length - survived}/${PICKED.length} killed`); process.exitCode = survived ? 1 : 0; }
 } finally { rmSync(dir, { recursive: true, force: true }); }
