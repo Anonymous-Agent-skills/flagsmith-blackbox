@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 990 640" role="img" aria-label="Hash chain: honest, edited and recomputed forgery">
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#64748b"/></marker></defs>
+<rect width="990" height="640" rx="12" fill="#ffffff" stroke="#e5e7eb"/>
+<text x="495" y="30" text-anchor="middle" font-size="16" font-weight="600" fill="#111" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">hᵢ = SHA-256( entryᵢ ‖ hᵢ₋₁ ),  h₀ = 0⁶⁴   (real hashes from a real 4-entry ledger)</text>
+<text x="40" y="52" font-size="15" font-weight="700" fill="#111" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">A. Honest ledger</text>
+<text x="40" y="70" font-size="12" fill="#444" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">every prev equals the hash before it</text><rect x="40" y="90" width="200" height="92" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+<text x="50" y="112" font-size="13" font-weight="700" fill="#111" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">#1 DETECT</text>
+<text x="50" y="132" font-size="11" fill="#333" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">Checkout 500s</text>
+<text x="50" y="152" font-size="11" fill="#555" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">prev  00000000…</text>
+<text x="50" y="170" font-size="11" fill="#166534" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">hash  1b13f09b…</text><rect x="280" y="90" width="200" height="92" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+<text x="290" y="112" font-size="13" font-weight="700" fill="#111" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">#2 SUSPECT</text>
+<text x="290" y="132" font-size="11" fill="#333" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">top is new_pricing</text>
+<text x="290" y="152" font-size="11" fill="#555" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">prev  1b13f09b…</text>
+<text x="290" y="170" font-size="11" fill="#166534" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">hash  03a931bc…</text><rect x="520" y="90" width="200" height="92" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+<text x="530" y="112" font-size="13" font-weight="700" fill="#111" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">#3 SNAPSHOT</text>
+<text x="530" y="132" font-size="11" fill="#333" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">full state saved</text>
+<text x="530" y="152" font-size="11" fill="#555" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">prev  03a931bc…</text>
+<text x="530" y="170" font-size="11" fill="#166534" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">hash  d058d84b…</text><rect x="760" y="90" width="200" height="92" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+<text x="770" y="112" font-size="13" font-weight="700" fill="#111" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">#4 CONTAIN</text>
+<text x="770" y="132" font-size="11" fill="#333" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">disabled new_pricing</text>
+<text x="770" y="152" font-size="11" fill="#555" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">prev  d058d84b…</text>
+<text x="770" y="170" font-size="11" fill="#166534" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">hash  6a221084…</text><path d="M242,136 h34" stroke="#64748b" stroke-width="2" marker-end="url(#a)"/><path d="M482,136 h34" stroke="#64748b" stroke-width="2" marker-end="url(#a)"/><path d="M722,136 h34" stroke="#64748b" stroke-width="2" marker-end="url(#a)"/>
+<text x="40" y="208" font-size="13" font-weight="600" fill="#166534" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">verify → ok, head 6a221084…</text>
+<text x="40" y="252" font-size="15" font-weight="700" fill="#111" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">B. One entry edited ("disabled new_pricing" → "did nothing")</text>
+<text x="40" y="270" font-size="12" fill="#444" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">the stored hash no longer matches the entry</text><rect x="40" y="290" width="200" height="92" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+<text x="50" y="312" font-size="13" font-weight="700" fill="#111" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">#1 DETECT</text>
+<text x="50" y="332" font-size="11" fill="#333" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">Checkout 500s</text>
+<text x="50" y="352" font-size="11" fill="#555" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">prev  00000000…</text>
+<text x="50" y="370" font-size="11" fill="#166534" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">hash  1b13f09b…</text><rect x="280" y="290" width="200" height="92" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+<text x="290" y="312" font-size="13" font-weight="700" fill="#111" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">#2 SUSPECT</text>
+<text x="290" y="332" font-size="11" fill="#333" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">top is new_pricing</text>
+<text x="290" y="352" font-size="11" fill="#555" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">prev  1b13f09b…</text>
+<text x="290" y="370" font-size="11" fill="#166534" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">hash  03a931bc…</text><rect x="520" y="290" width="200" height="92" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+<text x="530" y="312" font-size="13" font-weight="700" fill="#111" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">#3 SNAPSHOT</text>
+<text x="530" y="332" font-size="11" fill="#333" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">full state saved</text>
+<text x="530" y="352" font-size="11" fill="#555" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">prev  03a931bc…</text>
+<text x="530" y="370" font-size="11" fill="#166534" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">hash  d058d84b…</text><rect x="760" y="290" width="200" height="92" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="770" y="312" font-size="13" font-weight="700" fill="#111" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">#4 CONTAIN</text>
+<text x="770" y="332" font-size="11" fill="#333" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">did nothing</text>
+<text x="770" y="352" font-size="11" fill="#555" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">prev  d058d84b…</text>
+<text x="770" y="370" font-size="11" fill="#b91c1c" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">hash  6a686487 ≠ 6a221084…</text><path d="M242,336 h34" stroke="#64748b" stroke-width="2" marker-end="url(#a)"/><path d="M482,336 h34" stroke="#64748b" stroke-width="2" marker-end="url(#a)"/><path d="M722,336 h34" stroke="#64748b" stroke-width="2" marker-end="url(#a)"/>
+<text x="40" y="408" font-size="13" font-weight="600" fill="#b91c1c" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">verify → FAILS at entry 4 (firstBad: 4). The chain alone catches this.</text>
+<text x="40" y="452" font-size="15" font-weight="700" fill="#111" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">C. Whole history rewritten and EVERY hash recomputed</text>
+<text x="40" y="470" font-size="12" fill="#444" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">internally consistent, so the chain check passes</text><rect x="40" y="490" width="200" height="92" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+<text x="50" y="512" font-size="13" font-weight="700" fill="#111" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">#1 DETECT</text>
+<text x="50" y="532" font-size="11" fill="#333" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">Checkout 500s</text>
+<text x="50" y="552" font-size="11" fill="#555" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">prev  00000000…</text>
+<text x="50" y="570" font-size="11" fill="#166534" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">hash  1b13f09b…</text><rect x="280" y="490" width="200" height="92" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+<text x="290" y="512" font-size="13" font-weight="700" fill="#111" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">#2 SUSPECT</text>
+<text x="290" y="532" font-size="11" fill="#333" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">top is new_pricing</text>
+<text x="290" y="552" font-size="11" fill="#555" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">prev  1b13f09b…</text>
+<text x="290" y="570" font-size="11" fill="#166534" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">hash  03a931bc…</text><rect x="520" y="490" width="200" height="92" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+<text x="530" y="512" font-size="13" font-weight="700" fill="#111" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">#3 SNAPSHOT</text>
+<text x="530" y="532" font-size="11" fill="#333" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">full state saved</text>
+<text x="530" y="552" font-size="11" fill="#555" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">prev  03a931bc…</text>
+<text x="530" y="570" font-size="11" fill="#166534" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">hash  d058d84b…</text><rect x="760" y="490" width="200" height="92" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="770" y="512" font-size="13" font-weight="700" fill="#111" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">#4 CONTAIN</text>
+<text x="770" y="532" font-size="11" fill="#333" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">did nothing</text>
+<text x="770" y="552" font-size="11" fill="#555" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">prev  d058d84b…</text>
+<text x="770" y="570" font-size="11" fill="#b91c1c" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">hash  6a686487…</text><path d="M242,536 h34" stroke="#64748b" stroke-width="2" marker-end="url(#a)"/><path d="M482,536 h34" stroke="#64748b" stroke-width="2" marker-end="url(#a)"/><path d="M722,536 h34" stroke="#64748b" stroke-width="2" marker-end="url(#a)"/>
+<text x="40" y="608" font-size="13" font-weight="600" fill="#b91c1c" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">chain ok, but checkpoint says entry 4 = 6a221084…, ledger now says 6a686487…  → FAILS</text>
+<text x="760" y="608" font-size="12" fill="#555" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" opacity="0">.</text>
+</svg>

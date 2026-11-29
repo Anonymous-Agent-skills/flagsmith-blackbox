@@ -1,0 +1,21 @@
+{
+  "name": "flagsmith-blackbox",
+  "version": "1.0.0",
+  "description": "Flagsmith Black Box: incident-to-evidence Agent Skills for the Flagsmith CLI, with a hash-chained case ledger and an experiment-to-cleanup lane",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "demo": "node demo/serve.mjs",
+    "demo:incident": "node demo/incident/replay.mjs",
+    "demo:budget": "BUDGET=1 node demo/incident/replay.mjs",
+    "simulate": "node demo/simulate.mjs",
+    "figures": "node scripts/make-figures.mjs"
+  },
+  "dependencies": {
+    "@flagsmith/nodejs": "^9.1.0"
+  }
+}

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Flagsmith experiment demo: checkout CTA</title>
+  <style>
+    :root { --bg:#fff; --fg:#0f172a; --muted:#64748b; --brand:#0aaf9a; --card:#f1f5f9; }
+    @media (prefers-color-scheme: dark) { :root { --bg:#0b1220; --fg:#e5e7eb; --muted:#94a3b8; --card:#16203a; } }
+    body { margin:0; font:16px/1.5 system-ui,sans-serif; background:var(--bg); color:var(--fg); }
+    main { max-width:28rem; margin:0 auto; padding:2rem 1rem; }
+    .card { background:var(--card); border-radius:12px; padding:1.25rem; }
+    button { width:100%; margin-top:1rem; padding:.9rem; border:0; border-radius:8px; background:var(--brand); color:#fff; font-size:1rem; font-weight:600; cursor:pointer; }
+    small, #status { color:var(--muted); }
+    #status { font:13px ui-monospace,monospace; margin-top:1.25rem; word-break:break-word; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Trail Shoes</h1>
+  <div class="card">
+    <p>Lightweight, grippy, $99.50.</p>
+    <button id="cta">Checkout</button>
+    <small id="thanks" hidden>Order placed. Conversion sent.</small>
+  </div>
+  <p id="status">loading…</p>
+</main>
+<script type="module">
+  const status = document.getElementById('status');
+  const cta = document.getElementById('cta');
+  // Copy for each variation. 'control' MUST equal the pre-experiment copy.
+  const COPY = { control: 'Checkout', urgency: 'Get yours before it sells out' };
+
+  let cfg;
+  try { cfg = (await import('./config.js')).default; }
+  catch { status.textContent = 'No demo/config.js: showing control, nothing is tracked. Copy config.example.js.'; }
+
+  if (cfg) {
+    const { default: flagsmith } = await import('https://cdn.jsdelivr.net/npm/@flagsmith/flagsmith@12.4.0/+esm');
+    // One stable identity per browser, so exposure and conversion join.
+    const id = localStorage.getItem('demo_id') || `user_${crypto.randomUUID()}`;
+    localStorage.setItem('demo_id', id);
+    try {
+      await flagsmith.init({
+        environmentID: cfg.environmentID, enableEvents: true,
+        ...(cfg.api && { api: cfg.api }),
+        ...(cfg.eventsApiUrl && { eventProcessorConfig: { eventsApiUrl: cfg.eventsApiUrl } }),
+      });
+      await flagsmith.identify(id);
+      // Records the exposure at the moment the user actually sees the variation.
+      const flag = flagsmith.getExperimentFlag(cfg.flag);
+      const value = flag?.value ?? 'control';
+      cta.textContent = COPY[value] ?? COPY.control;
+      status.textContent = `identity=${id.slice(0, 13)}… variation=${value}`;
+      cta.addEventListener('click', async () => {
+        flagsmith.trackEvent(cfg.event, { value: 99.5 });
+        await flagsmith.flushEvents();
+        document.getElementById('thanks').hidden = false;
+      });
+    } catch (e) {
+      status.textContent = `Flagsmith error, showing control: ${e.message}`;
+    }
+  }
+</script>
+</body>
+</html>

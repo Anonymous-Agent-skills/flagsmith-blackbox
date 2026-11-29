@@ -1,0 +1,8 @@
+{"_note": "REPLAY FIXTURE: hand-written entries in the shape of Flagsmith audit-log entries. Not real data. Live runs read `flagsmith api api/v1/audit/`.",
+ "results": [
+  {"created_date": "2026-11-29T09:15:00Z", "log": "Flag state / Remote Config value updated for feature: dark_mode", "author": {"email": "ana@shop.example"}, "related_object_type": "FEATURE_STATE"},
+  {"created_date": "2026-11-29T13:20:00Z", "log": "New Flag / Remote Config created: new_pricing", "author": {"email": "raj@shop.example"}, "related_object_type": "FEATURE"},
+  {"created_date": "2026-11-29T13:56:00Z", "log": "Flag state / Remote Config value updated for feature: new_pricing", "author": {"email": "raj@shop.example"}, "related_object_type": "FEATURE_STATE"},
+  {"created_date": "2026-11-29T13:58:00Z", "log": "Flag state / Remote Config value updated for feature: checkout_v2_legacy", "author": {"email": "lee@shop.example"}, "related_object_type": "FEATURE_STATE"},
+  {"created_date": "2026-11-29T14:07:00Z", "log": "Flag state / Remote Config value updated for feature: new_pricing", "author": {"email": "oncall@shop.example"}, "related_object_type": "FEATURE_STATE"}
+ ]}
