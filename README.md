@@ -4,8 +4,6 @@
 
 ![Toggle Wars: a feature flag hackathon by WeMakeDevs, powered by Flagsmith — 26–29 Nov 2026, online, $5,000 in prizes](docs/img/toggle-wars-banner.png)
 
-![TOGGLE WARS, powered by Flagsmith](docs/img/toggle-wars-title.png)
-
 ## Toggle Wars Hackathon
 
 This project is being built for **Toggle Wars** — a feature flag hackathon by WeMakeDevs, powered by Flagsmith: live and online, **26–29 Nov 2026**, with **$5,000 in prizes**. Control vs Challenger: ship feature flags, A/B test them, and never break production.
