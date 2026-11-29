@@ -2,6 +2,14 @@
 
 [![test](https://github.com/victrvondoom/kane/actions/workflows/test.yml/badge.svg)](https://github.com/victrvondoom/kane/actions/workflows/test.yml)
 
+![Toggle Wars: a feature flag hackathon by WeMakeDevs, powered by Flagsmith — 26–29 Nov 2026, online, $5,000 in prizes](docs/img/toggle-wars-banner.png)
+
+![TOGGLE WARS, powered by Flagsmith](docs/img/toggle-wars-title.png)
+
+## Toggle Wars Hackathon
+
+This project is being built for **Toggle Wars** — a feature flag hackathon by WeMakeDevs, powered by Flagsmith: live and online, **26–29 Nov 2026**, with **$5,000 in prizes**. Control vs Challenger: ship feature flags, A/B test them, and never break production.
+
 **Every flag action leaves evidence.** Toggle Wars, Track 04: Flagsmith Agent Skills.
 
 Two Agent Skills for the Flagsmith CLI. When production breaks, **Black Box** finds which flag change caused it, contains it safely, proves both that the flag is off and that the app recovered, and leaves a tamper-evident case file, a generated postmortem and a package anyone can verify offline. **Prove It** then re-introduces the fix with a measured rollout and, when the flag is permanently on or off, deletes the dead code and archives the flag.
