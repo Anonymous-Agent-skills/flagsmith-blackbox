@@ -1,6 +1,6 @@
 # Flagsmith Black Box
 
-[![test](https://github.com/Anonymous-Agent-skills/flagsmith-blackbox/actions/workflows/test.yml/badge.svg)](https://github.com/Anonymous-Agent-skills/flagsmith-blackbox/actions/workflows/test.yml)
+[![test](../../actions/workflows/test.yml/badge.svg)](../../actions/workflows/test.yml)
 
 ![Toggle Wars: a feature flag hackathon by WeMakeDevs, powered by Flagsmith — 26–29 Nov 2026, online, $5,000 in prizes](docs/img/toggle-wars-banner.png)
 
