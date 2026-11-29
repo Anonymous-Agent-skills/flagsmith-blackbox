@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawn, spawnSync } from 'node:child_process';
+import { withApproval } from './fixtures/test-approver.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const BB = `${ROOT}skills/flagsmith-blackbox/scripts/blackbox.mjs`;
@@ -33,12 +34,14 @@ function world(over = {}) {
   const stateFile = join(dir, 'state.json');
   writeFileSync(stateFile, JSON.stringify(state));
   const env = { ...process.env, FLAGSMITH_BIN: FAKE, FAKE_FLAGSMITH_STATE: stateFile, BLACKBOX_FILE: join(dir, 'ledger.jsonl'), BLACKBOX_CHECKPOINTS: join(dir, 'cp.jsonl') };
-  const bb = (...args) => {
+  const once = (...args) => {
     const r = spawnSync('node', [BB, ...args], { env, encoding: 'utf8' });
     const text = r.status === 0 ? r.stdout : r.stdout || r.stderr;
     let json; try { json = JSON.parse(text.trim().split('\n').pop()); } catch { /* markdown report */ }
-    return { code: r.status, json, text: r.stdout, err: r.stderr };
+    return { code: r.status, json, j: json, text: r.stdout, err: r.stderr };
   };
+  // A stand-in for the person approves exactly the plan that contain printed, then the same command runs again.
+  const bb = (...args) => (args[0] === 'contain' ? withApproval(env.BLACKBOX_FILE, () => once(...args)) : once(...args));
   const flags = () => JSON.parse(readFileSync(stateFile, 'utf8')).flags;
   const setState = (f) => { const s = JSON.parse(readFileSync(stateFile, 'utf8')); f(s); writeFileSync(stateFile, JSON.stringify(s)); };
   return { dir, src, bb, flags, setState, env, stateFile };

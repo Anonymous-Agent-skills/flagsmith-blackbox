@@ -11,7 +11,7 @@ export const SCHEMA = {
   weights: { temporal: [0.35, 0, 1], transition: [0.15, 0, 1], value_change: [0.05, 0, 1], segment_change: [0.08, 0, 1], identity_change: [0.05, 0, 1], priority_change: [0.05, 0, 1], code_refs: [0.07, 0, 1], route_overlap: [0.1, 0, 1], deployment_overlap: [0.03, 0, 1], experiment_change: [0.03, 0, 1], prior_incident: [0.04, 0, 1] },
   suspects: { feature_state: [1, 0, 1], change_request: [0.8, 0, 1], feature: [0.4, 0, 1], other: [0.2, 0, 1], codeRefFactor: [0.1, 0, 1], top: [3, 1, 100] },
   cohort: { search: [3000, 100, 100000] },
-  plan: { ttlMin: [30, 1, 1440] },
+  plan: { ttlMin: [30, 1, 1440], rollbackTtlMin: [1440, 1, 10080] },
   verify: { retries: [2, 0, 20], intervalMs: [500, 0, 60000], timeoutMs: [10000, 100, 300000] },
   cache: { ttlMs: [30000, 0, 600000] },
   output: { maxChars: [6000, 500, 200000], listItems: [5, 1, 1000], textChars: [300, 40, 10000] },
@@ -19,6 +19,8 @@ export const SCHEMA = {
   memory: { minSimilarity: [0.2, 0, 1] },
   experiment: { alpha: [0.05, 0.0001, 0.1], power: [0.8, 0.5, 0.999], srmAlpha: [0.001, 0.00001, 0.05], tau: [0.05, 0.001, 1], sequentialMinN: [200, 100, 1000000], meanMinN: [100, 30, 1000000], visitors: [200, 1, 1000000], bystanders: [50, 0, 1000000] },
   rollout: { stages: { list: [10, 25, 50, 75, 100], replace: true, ok: (a) => a.length > 0 && a.every((x, i) => Number.isFinite(x) && x > 0 && x <= 100 && (i === 0 || x > a[i - 1])) } },
+  // Real rehearsal clones are created only in these project ids. Empty means never.
+  rehearsal: { projects: { list: [], ok: (a) => a.every((x) => Number.isInteger(x) && x > 0) }, ttlMin: [60, 5, 1440] },
   environments: { production: { list: [], ok: regexes } }, // extra names that count as production; none can be made non-production
   router: { routes: { list: [], ok: (a) => a.every((r) => r?.workflow && r.match && r.command && regexes([r.match])) } },
   multiverse: { budget: [4096, 4, 1000000], exactMax: [8, 1, 20], maxMs: [600000, 1000, 86400000], repeat: [1, 1, 20], strength: [2, 1, 4], seed: [1, 0, 4294967295] },

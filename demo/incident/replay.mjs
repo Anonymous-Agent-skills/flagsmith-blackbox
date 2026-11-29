@@ -9,6 +9,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { load, entryHash, GENESIS } from '../../skills/flagsmith-blackbox/scripts/blackbox.mjs';
+import { approveTest, enrollTest } from '../../tests/fixtures/test-approver.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const BB = `${root}skills/flagsmith-blackbox/scripts/blackbox.mjs`;
@@ -39,6 +40,7 @@ const bb = (...args) => {
   try { const out = execFileSync('node', [BB, ...args], { env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }); sizes.push(out.length); return { code: 0, out: out.trim() }; }
   catch (e) { const out = (e.stdout || e.stderr || '').trim(); sizes.push(out.length); return { code: e.status, out }; }
 };
+enrollTest(tmp); // the person who approves is a labelled TEST APPROVER
 const step = (t) => console.log(`\n== ${t}`);
 // Every step states the exit code it must produce; a replay that goes wrong fails instead of printing a wrong story.
 const wrong = [];
@@ -55,7 +57,10 @@ for (const s of JSON.parse(inv.out).suspects) console.log(`   ${s.flag} ${Math.r
 let n = 3; let contained = null;
 for (const { flag } of JSON.parse(inv.out).suspects) {
   step(`${n++} CONTAIN suspect ${flag}: save state, disable, prove flag off, check the app`);
-  const r = bb('contain', '--case', 'INC-1', '--flag', flag, '--identity', 'user-123', '--health', HEALTH, '--retries', '0', '--yes');
+  const contain = () => bb('contain', '--case', 'INC-1', '--flag', flag, '--identity', 'user-123', '--health', HEALTH, '--retries', '0');
+  const ask = show(contain(), 8); // nothing has changed yet: the exact step waits for a person
+  console.log(`   [TEST APPROVER signs plan ${JSON.parse(ask.out).plan_id}]`); approveTest(ledger, JSON.parse(ask.out).plan_id);
+  const r = contain();
   const culprit = JSON.parse(readFileSync(stateFile, 'utf8')).culprit;
   show(r, flag === culprit ? 0 : 4);
   if (r.code === 0) { contained = flag; break; }

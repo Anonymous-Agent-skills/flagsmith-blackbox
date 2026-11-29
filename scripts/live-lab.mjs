@@ -1,0 +1,43 @@
+// A disposable Flagsmith for live verification: own network, database and server on 127.0.0.1, made-up data, removed afterwards. It never talks to
+// any other container. The official CLI is installed from npm into a temporary directory and its registry signatures are checked before it is run.
+import { spawnSync } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
+import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:net';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+
+export const CLI_VERSION = process.env.FLAGSMITH_CLI_VERSION ?? '2.0.0'; const wait = (ms) => new Promise((r) => { setTimeout(r, ms); });
+export const docker = (...x) => { const r = spawnSync('docker', x, { encoding: 'utf8' }); if (r.status !== 0) throw new Error(`docker ${x[0]}: ${r.stderr.trim().slice(0, 300)}`); return r.stdout.trim(); };
+export const freePort = () => new Promise((ok) => { const s = createServer().listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => ok(p)); }); });
+
+// Documented method: npm install @flagsmith/cli. Install scripts are not run (there are none); the platform binary is an optional dependency.
+export function officialCli() {
+  const dir = mkdtempSync(join(tmpdir(), 'bb-cli-')); const npm = [join(dirname(process.execPath), 'node_modules/npm/bin/npm-cli.js'), join(dirname(process.execPath), '../lib/node_modules/npm/bin/npm-cli.js')].find(existsSync); if (!npm) throw new Error('npm was not found next to node');
+  const run = (...a) => spawnSync(process.execPath, [npm, ...a], { cwd: dir, encoding: 'utf8' }); writeFileSync(join(dir, 'package.json'), '{"private":true}'); const i = run('install', '--ignore-scripts', '--no-fund', `@flagsmith/cli@${CLI_VERSION}`); if (i.status !== 0) throw new Error(`npm install failed: ${i.stderr.slice(0, 200)}`);
+  const s = run('audit', 'signatures', '--json'); let sig = {}; try { sig = JSON.parse(s.stdout); } catch { /* reported below */ } const text = run('audit', 'signatures').stdout; const os = { win32: 'windows', linux: 'linux', darwin: 'darwin' }[process.platform]; const arch = { x64: 'amd64', arm64: 'arm64' }[process.arch]; const bin = join(dir, 'node_modules/@flagsmith', `cli_${os}_${arch}`, os === 'windows' ? 'flagsmith.exe' : 'flagsmith'); if (!existsSync(bin)) throw new Error(`no official binary for ${os} ${arch}`);
+  return { dir, bin, provenance: { source: `npm @flagsmith/cli@${CLI_VERSION}`, registry_signatures_ok: s.status === 0 && !(sig.invalid?.length || sig.missing?.length), summary: text.split('\n').filter((l) => /verified/.test(l)).join('; ') } };
+}
+
+export async function startLab({ log = () => {} } = {}) {
+  const tag = `bb-live-${randomBytes(3).toString('hex')}`; const started = []; const stop = () => { for (const x of started) spawnSync('docker', x); }; const lab = { tag, stop, containers: started };
+  try {
+    const port = await freePort(); lab.base = `http://127.0.0.1:${port}`; docker('network', 'create', tag); started.push(['network', 'rm', tag]);
+    docker('run', '-d', '--name', `${tag}-pg`, '--network', tag, '-e', 'POSTGRES_PASSWORD=local', '-e', 'POSTGRES_DB=flagsmith', 'postgres:15.5-alpine'); started.unshift(['rm', '-fv', `${tag}-pg`]); await wait(6000);
+    docker('run', '-d', '--name', tag, '--network', tag, '-p', `127.0.0.1:${port}:8000`, '-e', `DATABASE_URL=postgresql://postgres:local@${tag}-pg:5432/flagsmith`, '-e', 'DJANGO_ALLOWED_HOSTS=*', '-e', `DJANGO_SECRET_KEY=${randomBytes(24).toString('hex')}`, '-e', 'TASK_RUN_METHOD=SYNCHRONOUSLY', '-e', 'ALLOW_REGISTRATION_WITHOUT_INVITE=true', '-e', 'EXPERIMENTATION_ENABLED=true', '-e', `WAREHOUSE_CREDENTIALS_SECRET=${randomBytes(16).toString('hex')}`, process.env.FLAGSMITH_IMAGE ?? 'docker.flagsmith.com/flagsmith/flagsmith:latest'); started.unshift(['rm', '-fv', tag]);
+    for (let i = 0; i < 100; i++) { try { if ((await fetch(`${lab.base}/health/liveness`)).ok) break; } catch { /* starting */ } await wait(3000); } log('server is up');
+    let auth = {}; const send = async (u, o) => { for (let i = 0; ; i++) try { return await fetch(u, o); } catch (e) { if (i > 3) throw e; await wait(200); } };
+    lab.call = async (m, p, b, h = auth) => { const r = await send(`${lab.base}/${p}`, { method: m, headers: { 'content-type': 'application/json', ...h }, body: b ? JSON.stringify(b) : undefined }); const t = await r.text(); let j; try { j = JSON.parse(t); } catch { j = t; } return { s: r.status, j }; };
+    lab.must = async (...x) => { const r = await lab.call(...x); if (r.s >= 300) throw new Error(`${x[0]} ${x[1]} ${r.s} ${JSON.stringify(r.j).slice(0, 200)}`); return r.j; }; const must = lab.must;
+    auth = { authorization: `Token ${(await must('POST', 'api/v1/auth/users/', { email: `local-${Date.now()}@example.com`, password: `L${randomBytes(12).toString('hex')}!9a`, first_name: 'L', last_name: 'L', sign_up_type: 'NO_INVITE' })).key}` };
+    lab.org = await must('POST', 'api/v1/organisations/', { name: 'bb' }); lab.prj = await must('POST', 'api/v1/projects/', { name: 'shop', organisation: lab.org.id }); lab.env = await must('POST', 'api/v1/environments/', { name: 'Production', project: lab.prj.id }); lab.master = (await must('POST', `api/v1/organisations/${lab.org.id}/master-api-keys/`, { name: 'k', is_admin: true })).key; lab.ek = lab.env.api_key; lab.sdk = { 'x-environment-key': lab.ek }; lab.version = (await must('GET', 'version/')).image_tag;
+    lab.F = {}; for (const n of ['checkout', 'herring', 'banner', 'twin_a', 'twin_b', 'old_flag']) lab.F[n] = (await must('POST', `api/v1/projects/${lab.prj.id}/features/`, { name: n, default_enabled: true, initial_value: 'v1' })).id; lab.F.cta = (await must('POST', `api/v1/projects/${lab.prj.id}/features/`, { name: 'cta', type: 'MULTIVARIATE', default_enabled: true, initial_value: 'control', multivariate_options: ['A', 'B'].map((v) => ({ type: 'unicode', string_value: v, default_percentage_allocation: 30 })) })).id;
+    const segment = async (name, conditions) => (await must('POST', `api/v1/projects/${lab.prj.id}/segments/`, { name, project: lab.prj.id, rules: [{ type: 'ALL', conditions: [], rules: [{ type: 'ANY', rules: [], conditions }] }] })).id; lab.seg = { beta: await segment('beta', [{ property: 'plan', operator: 'EQUAL', value: 'beta' }]), half: await segment('half', [{ property: null, operator: 'PERCENTAGE_SPLIT', value: '50' }]), adult: await segment('adult', [{ property: 'age', operator: 'GREATER_THAN_INCLUSIVE', value: '18' }]) };
+    lab.patch = (f, b, key = lab.ek) => must('PATCH', `api/__future__/environments/${key}/features/${lab.F[f]}/`, b); await lab.patch('banner', { segment_overrides: [{ segment: { id: lab.seg.beta }, enabled: false, priority: 0 }, { segment: { id: lab.seg.adult }, enabled: true, value: { type: 'string', value: 'grown' }, priority: 1 }] }); await lab.patch('herring', { segment_overrides: [{ segment: { id: lab.seg.half }, enabled: false, priority: 0 }] });
+    lab.override = async (who, f, enabled, value = 'mine') => { await must('POST', 'api/v1/identities/', { identifier: who, traits: [] }, lab.sdk); const i = (await must('GET', `api/v1/environments/${lab.ek}/identities/?q=${who}`)).results[0].id; await must('POST', `api/v1/environments/${lab.ek}/identities/${i}/featurestates/`, { feature: lab.F[f], enabled, feature_state_value: value }); }; await lab.override('vip', 'checkout', true);
+    lab.state = (f, key = lab.ek) => must('GET', `api/__future__/environments/${key}/features/${lab.F[f]}/`); lab.document = (key = lab.ek) => must('GET', `api/v1/environments/${key}/document/`);
+    lab.identity = async (identifier, traits = {}, transient = true, key = lab.ek) => Object.fromEntries((await must('POST', 'api/v1/identities/', { identifier, transient, traits: Object.entries(traits).map(([trait_key, trait_value]) => ({ trait_key, trait_value })) }, { 'x-environment-key': key })).flags.map((f) => [f.feature.name, { enabled: f.enabled, value: f.feature_state_value }]));
+    const scope = `127_0_0_1_${port}`; const home = mkdtempSync(join(tmpdir(), 'bb-home-')); mkdirSync(home, { recursive: true }); lab.cliEnv = { USERPROFILE: home, HOME: home, APPDATA: home, LOCALAPPDATA: home, XDG_CONFIG_HOME: home, FLAGSMITH_API_URL: lab.base, FLAGSMITH_SDK_API_URL: lab.base, FLAGSMITH_NO_INPUT: '1', [`FLAGSMITH_API_KEY_${scope}`]: lab.master, FLAGSMITH_PROJECT: String(lab.prj.id), FLAGSMITH_ENVIRONMENT: lab.ek }; lab.keyVar = `FLAGSMITH_API_KEY_${scope}`; lab.envKeyVar = `FLAGSMITH_ENVIRONMENT_KEY_${scope}`;
+    return lab;
+  } catch (e) { stop(); throw e; }
+}

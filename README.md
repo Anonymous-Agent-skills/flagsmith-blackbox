@@ -337,7 +337,7 @@ sequenceDiagram
   C-->>A: verified result, approver recorded in the ledger
 ```
 
-Until somebody is enrolled, consent is recorded as `UNAUTHENTICATED` and `ops.mjs doctor` says so. Whoever can edit the code or the pinned list can bypass it.
+Until somebody is enrolled, live production changes are refused and `ops.mjs doctor` says so. Whoever can edit the code or the pinned list can bypass it.
 
 ---
 
@@ -396,7 +396,7 @@ Each suspect carries its reasons in words, for example *"last changed 6 min befo
 
 ## Containing it (`contain`)
 
-One atomic, ledgered step. Every argument is validated **before** anything in production changes.
+The first call changes nothing: it saves the full configuration, rehearses on the twin, checks policy and prints an exact plan (exit 8 `APPROVAL_REQUIRED`). A person approves that plan in their own terminal; the same command then runs it as one ledgered step. `--yes` is not an approval.
 
 ```mermaid
 sequenceDiagram
@@ -408,10 +408,10 @@ sequenceDiagram
   participant App as Health check
   Ag->>BB: contain --flag --identity --health
   BB->>BB: recovery check decided? else stop, nothing changed
-  BB->>CLI: flag get --json (also the sanity check)
+  BB->>CLI: environment document, evaluate the user, rehearse on the twin
   CLI-->>BB: full state, or error: stop, nothing changed
   BB->>L: SNAPSHOT (full state, hash computed here)
-  BB->>CLI: flag disable (--yes only if the person agreed)
+  BB->>CLI: flag disable (only with the approved, unexpired, unused plan)
   BB->>L: CONTAIN
   BB->>CLI: eval --identity --test (must exit non-zero)
   alt user still gets the flag
@@ -439,7 +439,9 @@ sequenceDiagram
 | 4 | `REFUTED_RESTORED` | the app is still broken with the flag off, so it was not the cause; flag restored and verified |
 | 5 | `ROLLBACK_FAILED` | restore failed; the exact command to run by hand is printed |
 | 6 | `EVALUATION_INCONCLUSIVE` | the CLI could not evaluate, so nothing is proven; restored and verified |
-| 1 | refused | for example, without `--yes`: the Flagsmith CLI asks for confirmation, and nothing is changed until a person has agreed |
+| 1 | refused | bad arguments or unreadable state; nothing was changed |
+| 8 | `APPROVAL_REQUIRED` | nothing was changed; a person approves the printed plan |
+| 9 | `BLOCKED` | policy, drift, harm in rehearsal, or an approval that does not match; nothing was changed |
 | 7 | `SET_NOT_APPLIED` | one flag of a set could not be disabled; the whole set was restored and verified |
 
 **A set as one step.** For redundant causes, `--flag a,b` snapshots every flag, disables them, proves each one off for the user, then checks the app. Unless *all* of that holds, every flag is put back and every restore is read back:
@@ -741,6 +743,8 @@ scripts/results.mjs          regenerates docs/RESULTS.md
 **Verified (current numbers in [docs/RESULTS.md](docs/RESULTS.md), details in [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md)):** the enforced order; proof-by-execution including a command that never ran and a failing sanity check; full-state snapshots; auto-restore of a refuted suspect; the override-still-serving case; the logged-out CLI; the already-off flag; the health decision required up front; pseudonymisation and secret redaction; no local binary paths in evidence; tamper detection, the recompute-everything forgery and signed checkpoints; the lock under 12 concurrent processes; offline export verification; suspect reasons; the statistics and regression guards. Three behaviours were mutation-tested (no auto-restore, no auth guard, no lock): each is caught by the test written for it. The CLI commands and flags used are checked against the [CLI docs](https://flagsmith.github.io/flagsmith-cli/); the audit-log fields against the Flagsmith audit-log docs. Every number and image above comes from running the code.
 
 **Live:** a real self-hosted Flagsmith server was used, with made-up data: evaluation, containment, sets, overrides, hidden flags, recovery, investigation, signed plans and rollback. Results in [docs/LIVE_VERIFICATION.md](docs/LIVE_VERIFICATION.md); repeat with `npm run verify:live` (needs Docker). What that run taught us is listed in [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md).
+
+**Newest work (local tests only):** approval-bound containment, disposable-clone rehearsal, live-experiment pipeline, SDK/Edge reader (untested) and parser-backed flag cleanup. Deferred: complete runs of these against the official CLI binary, a real server, real clones, a live experiment and Edge Proxy (`npm run verify:live` is written, not completed).
 
 **Not verified:** the official CLI **binary** and Flagsmith **Cloud/Edge** (the live run used a shim over the CLI's HTTP calls), so no real recorded token count and no demo video yet. Specifically unconfirmed: the real output shape of `flag get --json` and `feature list --json` (now checked against the CLI v2.0.0 **source**, not yet against a live instance; the scripts search for `enabled` and `name`, say so clearly if they are absent, and offer `--rollback-cmd` and `--flags`), and whether `api/v1/audit/` needs query parameters. Evaluation is differential-tested against the official `@flagsmith/nodejs` engine. Identity overrides do apply in the CLI's transient evaluations (checked live). Audit pagination is tested against a double only, because the free plan hides the log. Tested on Node 20, 22 and 24 on Windows and Node 22 on Linux; CI runs 20 and 22 on Linux.
 

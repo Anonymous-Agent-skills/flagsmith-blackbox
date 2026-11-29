@@ -154,8 +154,10 @@ export function generateCohort(m, feature, { affected = [], healthy = [], keyOf 
 // want = the state affected identities should see; everyone else must keep what they had.
 // A synthetic identity served by the very rule being fixed changes as intended; the environment default
 // counts as "the rule" only when a person explicitly allows environment scope. Known healthy users never do.
-export function cohortMatrix(rows, want, { allowDefaultScope = false } = {}) {
+// `intended` names the rule the operation itself targets, when that is stated rather than inferred from the affected user.
+export function cohortMatrix(rows, want, { allowDefaultScope = false, intended = [] } = {}) {
   const via = new Set(rows.filter((r) => r.category === 'AFFECTED').map((r) => r.via).filter((v) => v && (allowDefaultScope || !v.startsWith('ENVIRONMENT_DEFAULT'))));
+  for (const v of intended) via.add(v);
   const ok = (r, w) => canon(Object.fromEntries(Object.keys(w).map((k) => [k, r[k] ?? null]))) === canon(w);
   const matrix = rows.map((r) => {
     let outcome;
@@ -171,7 +173,7 @@ export function cohortMatrix(rows, want, { allowDefaultScope = false } = {}) {
 }
 
 // ---------- 07 ----------
-const COMPLEXITY = { NO_CHANGE: 0, REMOVE_IDENTITY_OVERRIDE: 1, SET_SEGMENT_PRIORITIES: 2, SET_ENABLED: 1, SET_VALUE: 2, SET_VARIANT_WEIGHTS: 3, RESTORE_FEATURE: 4 };
+const COMPLEXITY = { NO_CHANGE: 0, REMOVE_IDENTITY_OVERRIDE: 1, SET_IDENTITY_OVERRIDE: 2, SET_SEGMENT_PRIORITIES: 2, SET_ENABLED: 1, SET_VALUE: 2, SET_VARIANT_WEIGHTS: 3, RESTORE_FEATURE: 4 };
 export function candidates(m, feature, { affected, healthy = [], want = { enabled: false }, previous, keyOf, maxRegressions = 0, allowDefaultScope = false } = {}) {
   if (!affected?.length) return { refusal: 'AFFECTED_COHORT_UNKNOWN', candidates: [] };
   const f = own(m.features, feature);
@@ -181,6 +183,7 @@ export function candidates(m, feature, { affected, healthy = [], want = { enable
   const cohort = generateCohort(m, feature, { affected, healthy, ...(keyOf ? { keyOf } : {}) });
   const ops = [];
   if (e.source === 'IDENTITY_OVERRIDE') ops.push({ type: 'REMOVE_IDENTITY_OVERRIDE', feature, identity: affected[0].identifier });
+  if (e.source === 'IDENTITY_OVERRIDE' && want.enabled !== undefined) ops.push({ type: 'SET_IDENTITY_OVERRIDE', feature, identity: affected[0].identifier, enabled: want.enabled, value: own(f.identity_overrides, affected[0].identifier).value?.value ?? null });
   if (want.enabled !== undefined) {
     if (e.source === 'SEGMENT_OVERRIDE') ops.push({ type: 'SET_ENABLED', feature, segment: e.segment, enabled: want.enabled });
     ops.push({ type: 'SET_ENABLED', feature, enabled: want.enabled });
@@ -191,7 +194,7 @@ export function candidates(m, feature, { affected, healthy = [], want = { enable
   ops.push({ type: 'NO_CHANGE', feature });
   const list = ops.map((op) => {
     const sim = simulate(m, op, cohort.rows); const cm = cohortMatrix(sim.rows, want, { allowDefaultScope });
-    const scope = op.type === 'NO_CHANGE' ? 'NONE' : op.type === 'REMOVE_IDENTITY_OVERRIDE' ? 'IDENTITY' : op.segment !== undefined || op.type === 'SET_SEGMENT_PRIORITIES' ? 'SEGMENT' : 'ENVIRONMENT';
+    const scope = op.type === 'NO_CHANGE' ? 'NONE' : /IDENTITY_OVERRIDE$/.test(op.type) ? 'IDENTITY' : op.segment !== undefined || op.type === 'SET_SEGMENT_PRIORITIES' ? 'SEGMENT' : 'ENVIRONMENT';
     const changed = cm.summary.on_to_off + cm.summary.off_to_on;
     const rollback = inverseOp(m, op);
     const reversible = fingerprint(applyOp(applyOp(m, op), rollback)) === fingerprint(m);

@@ -1,5 +1,8 @@
 // Engine 02: the single boundary to Flagsmith. Argument arrays only, no shell, no secrets in output.
-import { defaultRun, redactText } from '../blackbox.mjs';
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { defaultRun, redactText, resolveBin } from '../blackbox.mjs';
 import { conf } from './config.mjs';
 
 export const scrub = (s) => redactText(s ?? '');
@@ -35,6 +38,8 @@ const READ_PATHS = /^api\/v1\/(audit|environment-document|environments|projects|
 // Typed write allowlist. Only commands the CLI documents (and this repo already uses) compile to argv.
 // `--yes` answers the CLI's own confirmation. It is part of the plan a person approves, never added later.
 const typed = (v) => (typeof v === 'boolean' ? ['--value', String(v), '--type', 'boolean'] : Number.isInteger(v) ? ['--value', String(v), '--type', 'integer'] : typeof v === 'string' && !v.startsWith('-') ? ['--value', v, '--type', 'string'] : null);
+// Every command of an operation, or null when any part of it has no verified CLI command.
+export function compileAll(op, bin = 'flagsmith') { const all = (op?.type === 'ALL_OF' ? op.ops : [op]).map((x) => compileOp(x, bin)); return all.every(Boolean) ? all : null; }
 export function compileOp(op, bin = 'flagsmith') {
   const c = compileWrite(op, bin); return c ? [...c, '--yes'] : null;
 }
@@ -48,17 +53,21 @@ function compileWrite(op, bin) {
   if (op?.type === 'SET_VALUE') { const v = typed(op.value); return v && [bin, 'flag', 'update', arg(op.feature, 'feature'), ...(op.segment !== undefined ? ['--segment', arg(op.segment, 'segment')] : []), ...v]; }
   if (op?.type === 'REMOVE_IDENTITY_OVERRIDE') return [bin, 'flag', 'delete', arg(op.feature, 'feature'), '--identifier', arg(op.identity, 'identity')];
   if (op?.type === 'SET_IDENTITY_OVERRIDE' && typeof op.enabled === 'boolean') { const v = op.value === null ? [] : typed(op.value); return v && [bin, 'flag', 'update', arg(op.feature, 'feature'), '--identifier', arg(op.identity, 'identity'), op.enabled ? '--enable' : '--disable', ...v]; }
+  // `flag update --weight <variant id>=<percentage>` and `feature update --archive`: official CLI v2.0.0.
+  if (op?.type === 'SET_VARIANT_WEIGHTS') { const w = Object.entries(op.weights ?? {}); return w.length && w.every(([k, x]) => /^\d+$/.test(k) && Number.isFinite(x) && x >= 0 && x <= 100) ? [bin, 'flag', 'update', arg(op.feature, 'feature'), ...w.flatMap(([k, x]) => ['--weight', `${k}=${x}`])] : null; }
+  if (op?.type === 'ARCHIVE_FEATURE' || op?.type === 'UNARCHIVE_FEATURE') return [bin, 'feature', 'update', arg(op.feature, 'feature'), op.type === 'ARCHIVE_FEATURE' ? '--archive' : '--unarchive'];
   if (op?.type === 'SET_SEGMENT_PRIORITIES') return [bin, 'flag', 'reorder', arg(op.feature, 'feature'), ...op.order.map((x) => arg(x, 'segment'))];
   return null; // known to the planner and the twin, but no verified CLI command: live execution is refused
 }
 
+const unkeyed = () => Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^FLAGSMITH_ENVIRONMENT(_KEY(_.*)?)?$/i.test(k)));
 export class Gateway {
-  constructor({ run = (argv) => defaultRun(argv, { timeout: conf().gateway.timeoutMs }), bin = process.env.FLAGSMITH_BIN || 'flagsmith', retries = conf().gateway.retries, backoffMs = conf().gateway.backoffMs, meter } = {}) {
+  constructor({ run = (argv, o = {}) => defaultRun(argv, { timeout: conf().gateway.timeoutMs, ...o }), bin = process.env.FLAGSMITH_BIN || 'flagsmith', retries = conf().gateway.retries, backoffMs = conf().gateway.backoffMs, meter } = {}) {
     Object.assign(this, { run, bin, retries, backoffMs, meter });
   }
   exec(args) {
     const t = Date.now();
-    const r = this.run([this.bin, ...args]);
+    const r = this.pinned ? this.run([this.bin, ...args, '-e', this.pinned], { env: unkeyed() }) : this.run([this.bin, ...args]);
     this.meter?.cli(Date.now() - t, (r.stdout ?? r.out ?? '').length);
     return r;
   }
@@ -76,6 +85,17 @@ export class Gateway {
       sleep(this.backoffMs * 2 ** i);
     }
   }
+  // With FLAGSMITH_ENVIRONMENT_KEY set, the official CLI (v2.0.0) evaluates THAT environment and ignores -e. A pinned gateway therefore passes the
+  // environment explicitly and removes those variables, so that reads, writes and evaluations all reach the same environment.
+  pin(clientKey) { if (typeof clientKey === 'string' && /^[A-Za-z0-9]{8,}$/.test(clientKey)) this.pinned = clientKey; return this; }
+  // What really runs. A test double, an alias or a wrapper is never reported as the official tool.
+  identify() {
+    if (this.identity) return this.identity; let v = null; try { v = this.version(); } catch { /* not runnable */ }
+    const [first, second] = resolveBin(this.bin); const path = second ?? first; const m = /^flagsmith version v?(\d+\.\d+\.\d+\S*)/m.exec(v ?? ''); let sha256 = null; let pkg = null;
+    try { sha256 = createHash('sha256').update(readFileSync(path)).digest('hex'); const p = join(dirname(path), 'package.json'); if (existsSync(p)) pkg = JSON.parse(readFileSync(p, 'utf8')); } catch { /* found on PATH by the system */ }
+    const official = !!m && /^@flagsmith\/cli(_|$)/.test(pkg?.name ?? '') && pkg.version === m[1];
+    return (this.identity = { kind: v === null ? 'UNAVAILABLE' : /test-double/.test(v) ? 'TEST_DOUBLE' : official ? 'OFFICIAL_CLI' : m ? 'CLI_UNVERIFIED_ORIGIN' : 'UNKNOWN_TOOL', version: m?.[1] ?? v, package: pkg?.name ?? null, sha256 });
+  }
   version() { return this.read(['--version'], { json: false }).trim(); }
   api(path) {
     if (!READ_PATHS.test(path) || path.includes('..')) throw new GatewayError('VALIDATION_ERROR', `path is not on the read allowlist: ${path.slice(0, 80)}`);
@@ -89,13 +109,16 @@ export class Gateway {
   }
   getFlag(f, segment) { return this.read(['flag', 'get', arg(f, 'feature'), ...(segment !== undefined ? ['--segment', arg(segment, 'segment')] : []), '--json']); }
   // The CLI evaluates transiently with exactly the traits given, and infers their type from the text.
-  evaluate(f, identity, traits = {}) {
-    const t = Object.entries(traits).flatMap(([k, v]) => {
+  traitArgs(traits = {}) {
+    return Object.entries(traits).flatMap(([k, v]) => {
       if (!k || k.includes('=') || /[\0\r\n]/.test(`${k}${v}`)) throw new GatewayError('VALIDATION_ERROR', `trait ${k} cannot be passed to the CLI`);
       if (v !== null && !['string', 'number', 'boolean'].includes(typeof v)) throw new GatewayError('VALIDATION_ERROR', `trait ${k} has an unsupported type`);
       if (typeof v === 'string' && (['true', 'false', 'null'].includes(v) || (v.trim() !== '' && !Number.isNaN(Number(v))) || /^[+-]?(inf|infinity|nan)$/i.test(v))) throw new GatewayError('VALIDATION_ERROR', `trait ${k} is text that the CLI would read as another type`);
       return ['--trait', `${k}=${v}`];
     });
+  }
+  evaluate(f, identity, traits = {}) {
+    const t = this.traitArgs(traits);
     let j;
     try { j = this.read(['eval', arg(f, 'feature'), '--identity', arg(identity, 'identity'), ...t, '--json']); } catch (e) {
       // The environment may hide disabled flags. Only an existing flag that a successful evaluation leaves out counts as off.
@@ -106,6 +129,20 @@ export class Gateway {
     }
     if (typeof j?.enabled !== 'boolean') throw new GatewayError('MALFORMED_RESPONSE', 'evaluation has no boolean "enabled"');
     return { enabled: j.enabled, value: j.value ?? j.feature_state_value ?? null };
+  }
+  // The CLI (v2.0.0) archives but never prints the archive state, so it is read from the API.
+  isArchived(project, feature) { const j = this.api(`api/v1/projects/${Number(project)}/features/${Number(feature)}/`); if (typeof j?.is_archived !== 'boolean') throw new GatewayError('MALFORMED_RESPONSE', 'feature has no boolean is_archived'); return j.is_archived; }
+  // All flags for one user in a single call. Used to prove that nothing else changed for them.
+  evaluateAll(identity, traits = {}) {
+    const j = this.read(['eval', '--identity', arg(identity, 'identity'), ...this.traitArgs(traits), '--json'])?.flags;
+    if (!j || typeof j !== 'object') throw new GatewayError('MALFORMED_RESPONSE', 'evaluation has no flags');
+    return Object.fromEntries(Object.entries(j).map(([k, f]) => { if (typeof f?.enabled !== 'boolean') throw new GatewayError('MALFORMED_RESPONSE', `evaluation of ${k} has no boolean "enabled"`); return [k, { enabled: f.enabled, value: f.value ?? f.feature_state_value ?? null }]; }));
+  }
+  // Running experiments, or null when they cannot be read (and then nothing is assumed).
+  liveExperiments(doc) {
+    try { if (this.api('version/')?.experimentation_enabled === false) return []; } catch { /* older servers do not say */ }
+    const k = process.env.FLAGSMITH_CLIENT_ENVIRONMENT_KEY ?? doc.api_key; if (!k || /^ser\./.test(k)) return null;
+    try { const j = this.experiments(k); const rows = Array.isArray(j) ? j : j?.results; const names = new Map((doc.feature_states ?? []).map((s) => [s.feature?.id, s.feature?.name])); const out = rows.map((e) => ({ feature: typeof e.feature === 'string' ? e.feature : names.get(e.feature?.id ?? e.feature), status: e.status })); return j?.next || out.some((e) => !e.feature || typeof e.status !== 'string') ? null : out; } catch { return null; }
   }
   environmentDocument() { return this.read(['environment', 'document', '--json']); } // the SDK endpoint would need a server-side key
   environments(project) { return this.api(`api/v1/environments/?project=${encodeURIComponent(project)}`); }

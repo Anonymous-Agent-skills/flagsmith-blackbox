@@ -14,6 +14,13 @@ export function advanceCase(ledger, id, to) {
   if (at < 0 || end < at) { C.moveCase(ledger, id, to); return; }
   while (at < end) C.moveCase(ledger, id, PATH[++at]);
 }
+// A new plan may be prepared after an earlier one was abandoned, executed or restored: step back first, through the legal transitions.
+export function rewindCase(ledger, id, to) { if (PATH.indexOf(C.caseState(ledger, id).case) > PATH.indexOf(to)) C.moveCase(ledger, id, 'CANDIDATES_READY'); advanceCase(ledger, id, to); }
+export function recordApproval({ ledger, plan, result: r, approver }) {
+  if (!plan.case) return;
+  if (r.granted && plan.attempt) advanceAttempt(ledger, plan.case, plan.attempt, ['APPROVAL_GRANTED']);
+  addEvent(ledger, { case: plan.case, type: r.granted ? 'APPROVAL_GRANTED' : 'APPROVAL_REFUSED', data: { plan_id: plan.plan_id, plan_hash: plan.plan_hash, kind_of_plan: plan.kind, snapshot_id: plan.snapshot?.snapshot_id ?? null, required_authorization: plan.required_authorization, approver: approver ?? null, reason: r.reason ?? null, kind: r.token?.kind ?? null } });
+}
 export const advanceAttempt = (ledger, id, att, states, data = {}) => states.forEach((s) => C.moveAttempt(ledger, id, att, s, data));
 export const nextAttempt = (ledger, id) => `ATT-${Object.keys(C.caseState(ledger, id).attempts).length + 1}`;
 export function caseEntities(ledger, id) {
@@ -26,8 +33,8 @@ export function assertCase(plan, id) { if (plan.case !== null && plan.case !== i
 export function executeTracked({ ledger, id, adapter, plan, token, opts }) {
   assertCase(plan, id);
   const mv = (...s) => { if (plan.attempt) advanceAttempt(ledger, id, plan.attempt, s); }; let started = false;
-  const record = (t, d) => { if (t === 'APPLY_STARTED') { if (plan.attempt) advanceCase(ledger, id, 'EXECUTING'); mv('APPLY_STARTED'); started = true; } addEvent(ledger, { case: id, type: t, data: d }); };
-  const r = C.execute(adapter, plan, token, { ...opts, record });
+  const record = (t, d) => { if (t === 'APPLY_STARTED') { if (plan.attempt) advanceCase(ledger, id, 'EXECUTING'); mv('APPLY_STARTED'); started = true; } addEvent(ledger, { case: id, type: t, data: d }); opts.onRecord?.(t, d); };
+  const { onRecord, ...rest } = opts; const r = C.execute(adapter, plan, token, { ...rest, record });
   if (!started) return r;
   try {
   if (r.status === 'WRITE_SUCCEEDED_VERIFIED') mv('FLAG_STATE_VERIFIED');
@@ -49,7 +56,7 @@ export class Workflow {
   }
   prepare(feature, cand, cohort, o) {
     const id = nextAttempt(this.ledger, this.id); const m = this.adapter.readState(this.env); const mv = (...s) => advanceAttempt(this.ledger, this.id, id, s, { feature, op: cand.op.type, state_hash: M.fingerprint(m) });
-    advanceCase(this.ledger, this.id, 'REHEARSING'); mv('CANDIDATE_CREATED', 'SNAPSHOT_CAPTURED', 'REHEARSAL_STARTED');
+    rewindCase(this.ledger, this.id, 'REHEARSING'); mv('CANDIDATE_CREATED', 'SNAPSHOT_CAPTURED', 'REHEARSAL_STARTED');
     const snapshot = this.store.put(entity('Snapshot', { feature, state_hash: M.fingerprint(m), coverage: M.snapshotCoverage(m, feature) }));
     const reh = C.rehearse(o.rehearsalAdapter ?? this.adapter, { source: this.env, op: cand.op, cohort, want: o.want, uncovered: o.uncovered, allowDefaultScope: o.allowDefaultScope });
     this.ev('REHEARSAL_RESULT', { attempt: id, id: reh.id, mode: reh.mode, decision: reh.decision, rollback: reh.rollback, cleanup: reh.cleanup }); const ok = /^PASSED/.test(reh.decision); mv(ok ? 'REHEARSAL_PASSED' : 'REHEARSAL_FAILED');
@@ -71,7 +78,7 @@ export class Workflow {
     if (v.configuration === 'PASS' && v.identity === 'PASS') { mv('IDENTITY_VERIFIED'); if (/^RECOVERY_CONFIRMED/.test(v.overall)) { mv('HEALTH_VERIFIED'); advanceCase(this.ledger, this.id, 'RECOVERY_CONFIRMED'); } else if (v.overall === 'RECOVERY_NOT_CONFIRMED') mv('REFUTED'); } else if (v.identity === 'FAIL') mv('REFUTED');
     return (a.verification = v);
   }
-  recover(a) { const r = C.rollback(this.adapter, a.plan, { stateDir: this.state, record: (t, d) => this.ev(t, d) }); const ok = r.status === 'ROLLBACK_SUCCEEDED_VERIFIED'; advanceAttempt(this.ledger, this.id, a.id, ['RESTORE_STARTED', ok ? 'RESTORE_VERIFIED' : 'UNKNOWN_OUTCOME'], { feature: a.feature }); C.moveCase(this.ledger, this.id, ok ? 'CANDIDATES_READY' : 'ESCALATED'); return r; }
+  recover(a) { const r = C.rollback(this.adapter, a.plan, { stateDir: this.state, token: a.token, key: this.key, approvers: this.approvers, record: (t, d) => this.ev(t, d) }); const ok = r.status === 'ROLLBACK_SUCCEEDED_VERIFIED'; advanceAttempt(this.ledger, this.id, a.id, ['RESTORE_STARTED', ok ? 'RESTORE_VERIFIED' : 'UNKNOWN_OUTCOME'], { feature: a.feature }); C.moveCase(this.ledger, this.id, ok ? 'CANDIDATES_READY' : 'ESCALATED'); return r; }
   close() { const s = C.caseState(this.ledger, this.id); const p = evaluatePolicy(this.rules, { action: 'CLOSE', environment: this.env, verified: Object.values(s.attempts).includes('HEALTH_VERIFIED') }); if (!p.allowed) throw new Error(`policy: ${p.violations.join(', ')}`); advanceCase(this.ledger, this.id, 'CLOSED'); this.ev('CASE_CLOSED', {}); }
 }
 

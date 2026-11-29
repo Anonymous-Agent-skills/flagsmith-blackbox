@@ -6,6 +6,7 @@ import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { approveTest, enrollTest } from '../../tests/fixtures/test-approver.mjs';
 
 const self = fileURLToPath(import.meta.url);
 // ---------- the app: `run.mjs app` runs checkout once under the flags it is given ----------
@@ -26,7 +27,7 @@ const bad = doc(Object.keys(flags).filter((k) => flags[k])); const good = doc([]
 const env = { ...process.env, FLAGSMITH_BIN: join(fx, 'fake-flagsmith.mjs'), FAKE_FLAGSMITH_STATE: sf, BLACKBOX_FILE: join(d, 'ledger.jsonl'), BLACKBOX_CHECKPOINTS: join(d, 'cp.jsonl') };
 const oracle = `node "${self}" app`; const wrong = [];
 const run = (script, args, want) => { const r = spawnSync(process.execPath, [join(S, script), ...args], { env, encoding: 'utf8' }); let j; try { j = JSON.parse((r.stdout || r.stderr).trim().split('\n').pop()); } catch { j = {}; } if (want !== undefined && r.status !== want) wrong.push(`${script} ${args.slice(0, 2).join(' ')}: expected exit ${want}, got ${r.status} ${r.stdout}${r.stderr}`); return j; };
-const step = (t) => console.log(`\n== ${t}`); const contain = (f, want) => run('blackbox.mjs', ['contain', '--case', 'INC-7', '--flag', f, '--identity', 'user-9', '--health', oracle, '--retries', '0', '--yes'], want);
+const step = (t) => console.log(`\n== ${t}`); const contain = (f, want) => { const args = ['contain', '--case', 'INC-7', '--flag', f, '--identity', 'user-9', '--health', oracle, '--retries', '0']; enrollTest(d); approveTest(env.BLACKBOX_FILE, run('blackbox.mjs', args, 8).plan_id); return run('blackbox.mjs', args, want); }; // the approver is a labelled TEST APPROVER
 
 step('1 ONE AT A TIME: the usual method');
 run('blackbox.mjs', ['open', '--case', 'INC-7', '--title', 'Checkout totals are NaN', '--identity', 'user-9'], 0);

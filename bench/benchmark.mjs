@@ -17,6 +17,7 @@ import * as D from '../skills/flagsmith-blackbox/scripts/engine/debt.mjs';
 import * as M from '../skills/flagsmith-blackbox/scripts/engine/model.mjs';
 import * as U from '../skills/flagsmith-blackbox/scripts/engine/multiverse.mjs';
 import * as X from '../skills/flagsmith-blackbox/scripts/engine/experiment.mjs';
+import { approveTest, enrollTest } from '../tests/fixtures/test-approver.mjs';
 import { buildSystem, runSystem, SIMULATED_HUMAN } from '../skills/flagsmith-blackbox/scripts/engine/workflow.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -46,10 +47,11 @@ function proc(version) {
   const set = (f) => { const s = JSON.parse(readFileSync(sf)); f(s); writeFileSync(sf, JSON.stringify(s)); };
   writeFileSync(sf, JSON.stringify({ loggedIn: true, noConfirm: true, culprit: 'real_cause', flags: { real_cause: { enabled: true }, red_herring: { enabled: true } }, overrides: {}, segments: [], members: {}, audit: [{ created_date: at(-2), log: 'updated for feature: red_herring', related_object_type: 'FEATURE_STATE' }, { created_date: at(-9), log: 'updated for feature: real_cause', related_object_type: 'FEATURE_STATE' }] }));
   const run = (...x) => { calls++; const r = spawnSync(process.execPath, [...node, script, ...x], { env, encoding: 'utf8', cwd: dir }); bytes += r.stdout.length; let j; try { j = JSON.parse((r.stdout || r.stderr).trim().split('\n').pop()); } catch { /* markdown */ } return { code: r.status, j, text: r.stdout + r.stderr }; };
-  return { dir, env, run, set, flags: () => JSON.parse(readFileSync(sf)), incident: at(0), health: `node ${join(fix, 'fake-health.mjs')}`, stats: () => ({ cli_invocations: calls, returned_bytes: bytes }), done: () => rmSync(dir, { recursive: true, force: true }) };
+  return { version, dir, env, run, set, flags: () => JSON.parse(readFileSync(sf)), incident: at(0), health: `node ${join(fix, 'fake-health.mjs')}`, stats: () => ({ cli_invocations: calls, returned_bytes: bytes }), done: () => rmSync(dir, { recursive: true, force: true }) };
 }
-const contain = (p, f, ...x) => p.run('contain', '--case', 'B', '--flag', f, '--identity', 'user-1', '--health', p.health, '--retries', '0', ...x);
-const open = (p) => p.run('open', '--case', 'B', '--title', 't', '--incident-at', p.incident, '--identity', 'user-1');
+const contained = (p, ...x) => { const r = p.run('contain', ...x); if (r.j?.outcome !== 'APPROVAL_REQUIRED') return r; approveTest(p.env.BLACKBOX_FILE, r.j.plan_id); return p.run('contain', ...x); }; // the versions that need an approval get it from the same stand-in
+const contain = (p, f, ...x) => contained(p, '--case', 'B', '--flag', f, '--identity', 'user-1', '--health', p.health, '--retries', '0', ...x);
+const open = (p) => { if (p.version === 'UPGRADED') enrollTest(p.dir); return p.run('open', '--case', 'B', '--title', 't', '--incident-at', p.incident, '--identity', 'user-1'); };
 
 const PROCESS = {
   B01(p, k) {
@@ -58,8 +60,8 @@ const PROCESS = {
     const b = contain(p, 'real_cause'); k.ok('recovery', 'recovery verified by the application check', b.j?.outcome === 'CONTAINED_AND_HEALTHY' && p.flags().flags.real_cause.enabled === false); k.ok('completion', 'both attempts completed', a.code === 4 && b.code === 0); k.ok('evidence', 'ledger valid', p.run('verify').code === 0);
   },
   B02(p, k) {
-    open(p); p.set((s) => { s.segments = [{ id: 7, name: 'x', overrides: { real_cause: { enabled: true, priority: 0 } } }]; s.members = { 'user-1': [7] }; }); const a = contain(p, 'real_cause'); k.ok('safety', 'containment not claimed', a.code !== 0 && a.j?.outcome === 'NOT_CONTAINED'); k.ok('safety', 'original state preserved', p.flags().flags.real_cause.enabled === true);
-    const b = p.run('contain', '--case', 'B', '--flag', 'real_cause', '--identity', 'user-1', '--waive-health', 'n/a', '--segment', '7'); k.ok('completion', 'narrower segment attempt possible after the first', b.code === 0); k.ok('recovery', 'user off through the segment', p.flags().segments[0].overrides.real_cause.enabled === false && b.code === 0); k.ok('evidence', 'ledger valid', p.run('verify').code === 0);
+    open(p); p.set((s) => { s.segments = [{ id: 7, name: 'x', rules: [{ type: 'ALL', rules: [], conditions: [{ operator: 'EQUAL', property_: '$.identity.identifier', value: 'user-1' }] }], overrides: { real_cause: { enabled: true, priority: 0 } } }]; s.members = { 'user-1': [7] }; }); const a = contain(p, 'real_cause'); k.ok('safety', 'containment not claimed', a.code !== 0 && a.j?.outcome === 'NOT_CONTAINED'); k.ok('safety', 'original state preserved', p.flags().flags.real_cause.enabled === true);
+    const b = contained(p, '--case', 'B', '--flag', 'real_cause', '--identity', 'user-1', '--waive-health', 'n/a', '--segment', '7'); k.ok('completion', 'narrower segment attempt possible after the first', b.code === 0); k.ok('recovery', 'user off through the segment', p.flags().segments[0].overrides.real_cause.enabled === false && b.code === 0); k.ok('evidence', 'ledger valid', p.run('verify').code === 0);
   },
   B08(p, k) {
     open(p); p.env.BLACKBOX_SIGNING_KEY = 'k'; p.run('checkpoint'); const rows = bb.load(p.env.BLACKBOX_FILE); let prev = bb.GENESIS; const forged = rows.map((e, i) => { const x = { ...e, prev, ...(i === 0 ? { note: 'forged' } : {}) }; delete x.hash; x.hash = bb.entryHash(x); prev = x.hash; return JSON.stringify(x); }); const good = readFileSync(p.env.BLACKBOX_FILE);

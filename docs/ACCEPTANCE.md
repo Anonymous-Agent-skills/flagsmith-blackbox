@@ -1,5 +1,7 @@
 # Acceptance report
 
+> **Historical.** This predates the current working tree (approval-bound containment, disposable clones, live-experiment pipeline, parser analysis) and has not been regenerated. Statements about `contain` without approval no longer apply. See README and ENGINES.md for the current state.
+
 Local working tree only, on top of commit `6743744`. No commit, push or remote change. **No live Flagsmith, model or external service was used**: everything below is offline, against test doubles. This is not a claim of production readiness.
 
 ## Run it

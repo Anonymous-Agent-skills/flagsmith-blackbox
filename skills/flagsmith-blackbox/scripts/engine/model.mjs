@@ -81,6 +81,21 @@ export function snapshotCoverage(m, feature) {
   const fields = { environment: m.environment.name ? 'COVERED' : 'MISSING', enabled: f.enabled.state === 'VALUE' ? 'COVERED' : f.enabled.state, value: ok(f.value), variants: list(vars.map((x) => x.variants), (v) => (Array.isArray(v) ? list(v, (y) => ok(y.value)) : 'UNSUPPORTED')), weights: list(vars.flatMap((x) => (Array.isArray(x.variants) ? x.variants : [{}])), (v) => ok(v.weight)), segment_overrides: m.unknowns.some((u) => /^segment/.test(u)) ? 'MISSING' : list(f.segment_overrides, (o) => (o.enabled.state === 'VALUE' ? ok(o.value) : o.enabled.state)), priority: list(f.segment_overrides, (o) => ok(o.priority)), identity_overrides: m.unknowns.some((u) => /^identity/.test(u)) ? 'MISSING' : list(Object.values(f.identity_overrides), (o) => (o.enabled.state === 'VALUE' ? ok(o.value) : o.enabled.state)) };
   return { complete: Object.values(fields).every((x) => x === 'COVERED'), fields };
 }
+// The one snapshot format, for planned changes and for emergency containment. Identifiers are hashed. What it does NOT hold is listed.
+export const SNAPSHOT_EXCLUDES = ['identity traits stored on the server', 'change requests and scheduled changes', 'feature description, owners and metadata', 'archive state (project level; see ARCHIVE_FEATURE)', 'server-managed ids, versions and timestamps'];
+export function captureSnapshot(m, features, at = new Date().toISOString()) {
+  const parts = Object.fromEntries([features].flat().map((n) => {
+    const f = own(m.features, n);
+    return [n, { state_hash: featureFingerprint(f), coverage: snapshotCoverage(m, n), segments: Object.fromEntries((f?.segment_overrides ?? []).map((o) => [o.segment, sha(canon(m.segments[o.segment] ?? null))])), state: f ? { ...f, identity_overrides: Object.fromEntries(Object.entries(f.identity_overrides).map(([k, v]) => [sha(k), v])) } : null }];
+  }));
+  const body = JSON.parse(JSON.stringify({ schema: 'ConfigurationSnapshot/1', project: m.project, environment: m.environment, environment_hash: fingerprint(m), features: parts, unsupported: SNAPSHOT_EXCLUDES, unknowns: m.unknowns }));
+  return { ...body, complete: Object.values(parts).every((p) => p.coverage.complete), taken_at: at, snapshot_id: `SNAP-${sha(canon(body)).slice(0, 16)}` };
+}
+export function snapshotIntact(s) {
+  if (!s || typeof s !== 'object') return false;
+  const { snapshot_id, taken_at, complete, ...body } = s;
+  return snapshot_id === `SNAP-${sha(canon(body)).slice(0, 16)}` && complete === Object.values(body.features ?? {}).every((p) => p.coverage?.complete);
+}
 export function diff(a, b, path = '') {
   if (canon(a ?? null) === canon(b ?? null) && (a === undefined) === (b === undefined)) return [];
   if (a && b && typeof a === 'object' && typeof b === 'object' && !Array.isArray(a) && !Array.isArray(b)) return [...new Set([...Object.keys(a), ...Object.keys(b)])].sort().flatMap((k) => diff(a[k], b[k], path ? `${path}.${k}` : k));
@@ -245,12 +260,19 @@ export function diagnose(m, feature, who, { want = {}, client = {}, other } = {}
 }
 
 // ---------- 18: digital twin. Pure: the input model is never mutated. ----------
-export const OPS = ['SET_ENABLED', 'SET_VALUE', 'SET_SEGMENT_PRIORITIES', 'REMOVE_IDENTITY_OVERRIDE', 'SET_IDENTITY_OVERRIDE', 'SET_VARIANT_WEIGHTS', 'RESTORE_FEATURE', 'NO_CHANGE'];
+export const OPS = ['SET_ENABLED', 'SET_VALUE', 'SET_SEGMENT_PRIORITIES', 'REMOVE_IDENTITY_OVERRIDE', 'SET_IDENTITY_OVERRIDE', 'SET_VARIANT_WEIGHTS', 'RESTORE_FEATURE', 'ALL_OF', 'ARCHIVE_FEATURE', 'UNARCHIVE_FEATURE', 'NO_CHANGE'];
+// A composite changes several flags as one approved step. Everything else touches exactly one.
+export const opsOf = (op) => (op?.type === 'ALL_OF' ? op.ops : [op]);
+export const featuresOf = (op) => [...new Set(opsOf(op).map((x) => x.feature))];
 const V = (value) => (value === null ? { state: 'NULL', value } : { state: 'VALUE', value });
 export function applyOp(model, op) {
   if (!OPS.includes(op?.type)) throw new Error(`unsupported operation ${op?.type}`);
   const m = structuredClone(model);
   if (op.type === 'NO_CHANGE') return m;
+  if (op.type === 'ALL_OF') {
+    if (!Array.isArray(op.ops) || op.ops.length < 2 || featuresOf(op).length !== op.ops.length || op.ops.some((x) => x.type === 'ALL_OF')) throw new Error('a composite needs two or more operations on different features');
+    return op.ops.reduce((acc, x) => applyOp(acc, x), m);
+  }
   const f = own(m.features, op.feature);
   if (!f) throw new Error(`no such feature ${op.feature}`);
   const over = (id) => { const o = f.segment_overrides.find((x) => String(x.segment) === String(id)); if (!o) throw new Error(`no override for segment ${id}`); return o; };
@@ -268,12 +290,15 @@ export function applyOp(model, op) {
     for (const [id, w] of Object.entries(op.weights)) { const v = f.variants.find((x) => String(x.id) === id); if (!v) throw new Error(`no such variant ${id}`); if (!Number.isFinite(w) || w < 0) throw new Error('weights must be non-negative numbers'); v.weight = V(w); }
     if (f.variants.reduce((n, v) => n + (val(v.weight) ?? NaN), 0) > 100) throw new Error('weights exceed 100');
   }
+  if (/ARCHIVE_FEATURE$/.test(op.type)) { if (f.archived?.state !== 'VALUE') throw new Error('the archive state was not read'); f.archived = V(op.type === 'ARCHIVE_FEATURE'); }
   if (op.type === 'RESTORE_FEATURE') m.features[op.feature] = structuredClone(op.state);
   return m;
 }
 // A narrow inverse where one exists (so it can run through the CLI), a full restore otherwise.
 export function inverseOp(m, op) {
   if (op.type === 'NO_CHANGE') return op;
+  if (op.type === 'ALL_OF') return { ...op, ops: op.ops.map((x) => inverseOp(m, x)).reverse() };
+  if (/ARCHIVE_FEATURE$/.test(op.type)) return { ...op, type: own(m.features, op.feature).archived?.value === true ? 'ARCHIVE_FEATURE' : 'UNARCHIVE_FEATURE' };
   const f = m.features[op.feature];
   if (op.type === 'SET_ENABLED') {
     const was = val((op.segment !== undefined ? f.segment_overrides.find((o) => String(o.segment) === String(op.segment)) : f)?.enabled);
@@ -282,6 +307,7 @@ export function inverseOp(m, op) {
   if (op.type === 'SET_VALUE') { const s = op.segment !== undefined ? f.segment_overrides.find((o) => String(o.segment) === String(op.segment)) : f; if (s?.value.state === 'VALUE') return { ...op, value: s.value.value }; }
   if (op.type === 'REMOVE_IDENTITY_OVERRIDE') { const o = own(f.identity_overrides, op.identity); if (o?.enabled.state === 'VALUE' && ['VALUE', 'NULL'].includes(o.value.state) && Array.isArray(o.variants) && !o.variants.length) return { type: 'SET_IDENTITY_OVERRIDE', feature: op.feature, identity: op.identity, enabled: o.enabled.value, value: o.value.value }; }
   if (op.type === 'SET_IDENTITY_OVERRIDE') { const o = own(f.identity_overrides, op.identity); if (!o) return { type: 'REMOVE_IDENTITY_OVERRIDE', feature: op.feature, identity: op.identity }; if (o.enabled.state === 'VALUE' && ['VALUE', 'NULL'].includes(o.value.state)) return { ...op, enabled: o.enabled.value, value: o.value.value }; }
+  if (op.type === 'SET_VARIANT_WEIGHTS' && Array.isArray(f.variants)) { const w = Object.fromEntries(Object.keys(op.weights).map((id) => [id, val(f.variants.find((v) => String(v.id) === id)?.weight)])); if (Object.values(w).every((x) => x !== undefined)) return { ...op, weights: w }; }
   if (op.type === 'SET_SEGMENT_PRIORITIES' && f.segment_overrides.every((o, i) => val(o.priority) === i)) return { ...op, order: f.segment_overrides.map((o) => o.segment) }; // the CLI writes 0..n-1, so only that can be restored exactly
   return { type: 'RESTORE_FEATURE', feature: op.feature, state: structuredClone(f) };
 }

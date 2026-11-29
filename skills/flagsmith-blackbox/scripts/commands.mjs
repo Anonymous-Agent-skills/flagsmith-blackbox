@@ -14,6 +14,7 @@ import { evaluatePolicy, learning, loadRules } from './engine/core.mjs';
 import { Gateway } from './engine/gateway.mjs';
 import { conf, configFile } from './engine/config.mjs';
 import * as U from './engine/multiverse.mjs';
+import * as Z from './engine/disposable.mjs';
 import { exportPackage, parseJson } from './ops.mjs';
 import { advanceAttempt, advanceCase, assertCase, runSystem, SYSTEMS } from './engine/workflow.mjs';
 
@@ -39,7 +40,7 @@ incident plan|plan|flag affected|${CH} health waive-health experiment-waiver ttl
 plan|plan|flag affected|${CH} health waive-health experiment-waiver ttl-min|same as incident plan
 incident approve|approve|plan approver||terminal only: a person approves
 approve|approve|plan approver||same as incident approve
-incident consent|consent|case flag identity approver|segment|terminal only: sign consent for one containment
+incident consent|consent|case flag identity approver|segment|terminal only: approve the pending containment plan for exactly this
 approver enroll|enroll|name||terminal only: create an approver key; signatures become mandatory
 incident apply|execute|plan case|offline allow-gaps|run the approved plan
 execute|execute|plan case|offline allow-gaps|same as incident apply
@@ -60,6 +61,11 @@ environment diff|diff|source target||exact differences
 environment promote-plan|promote|source target|flags tags include|promotion manifest
 promote|promote|source target|flags tags include|same as environment promote-plan
 environment rehearse|promote-rehearse|source target|flags tags include|rehearse each promoted flag offline
+environment rehearse-plan|dis-plan|case flag affected|healthy healthy-traits want max ttl-min|plan a real rehearsal in a disposable clone (nothing is created)
+environment rehearse-run|dis-run|case plan||run the approved rehearsal in a real disposable clone
+environment cleanup-plan|dis-cleanup-plan|case name||plan the deletion of a disposable clone
+environment cleanup|dis-cleanup|case plan||delete the approved disposable clone and verify it is gone
+environment disposable|dis-list|||disposable clones: mine, overdue, and look-alikes that are never touched
 experiment preflight|exp:preflight|input||instrumentation check
 experiment plan|exp:preregister|input||locked pre-registration
 experiment rehearse|exp-rehearse|flag|visitors bystanders|synthetic traffic
@@ -75,6 +81,8 @@ debt|debt||root repos-total last-changed|same as flags debt
 flags cleanup-plan|cleanup-plan|flag keep|root out repos-total last-changed|local patch, or a refusal with evidence
 patch|patch|flag keep|root out|raw local patch
 flags cleanup-verify|cleanup-verify|flag keep|root test|apply on a copy, test, reverse
+flags cleanup-status|cleanup-status|flag|keep root repos-total last-changed usage external-checked|one of six cleanup answers, with evidence
+flags archive-plan|archive-plan|flag case|keep root repos-total last-changed usage external-checked undo|plan archiving (or --undo) for approval; archived flags are still served
 graph|graph|flag|root|impact summary
 remember|remember|input||store an incident fingerprint
 similar|similar|input||similar past incidents
@@ -165,7 +173,7 @@ export async function extra(cmd, x) {
     case 'exp-rehearse': { const r = X.rehearseTraffic(model(), a.flag, { visitors: a.visitors === undefined ? undefined : Number(a.visitors), bystanders: a.bystanders === undefined ? undefined : Number(a.bystanders) }); say({ ok: r.pass, status: r.pass ? 'PASS' : 'FAIL', summary: r }); break; }
     case 'exp-status': say({ summary: { experiments: g.experiments(a.environment) }, warnings: ['raw Flagsmith response; shape not verified'] }); break;
     case 'exp-verify': { const i = json(a.input); if (!i?.registration?.plan || !i.used) throw new Error('--input needs {"registration": <from experiment plan>, "used": {...}}'); const r = X.checkPrereg(i.registration, i.used); say({ ok: r.status === 'PRE_REGISTERED', status: r.status, summary: r }); break; }
-    case 'scan': { const m = model(); const s = D.scan(a.root ?? '.', Object.keys(m.features)); say({ summary: s, warnings: s.complete ? [] : ['dynamic or skipped references remain'] }); break; }
+    case 'scan': { const m = model(); const s = D.scan(a.root ?? '.', Object.keys(m.features)); say({ summary: s, warnings: [...(s.complete ? [] : ['dynamic or skipped references remain']), ...(s.parser ? [] : ['@babel/parser is not installed: everything is text evidence'])] }); break; }
     case 'cleanup-plan': case 'cleanup-verify': {
       if (!['true', 'false'].includes(a.keep)) throw new Error('--keep must be true or false');
       const m = model(); const root = a.root ?? '.'; const s = D.scan(root, Object.keys(m.features)); const d = D.classifyDebt([m], s, { reposTotal: a['repos-total'] ? Number(a['repos-total']) : undefined, lastChanged: json(a['last-changed'], {}) }).find((y) => y.flag === a.flag); if (!d) throw new Error(`no such flag ${a.flag}`);
@@ -173,6 +181,22 @@ export async function extra(cmd, x) {
       if (r.local_patch === 'REFUSED' || !p.allowed) { ev('CLEANUP_RESULT', { flag: a.flag, refused: [...r.why, ...p.violations] }); say({ ok: false, status: 'CLEANUP_REFUSED', summary: { why: [...r.why, ...p.violations], references: s.refs[a.flag], impact } }); break; }
       if (cmd === 'cleanup-plan') { if (a.out) writeFileSync(a.out, plan.patch); ev('CLEANUP_RESULT', { flag: a.flag, remaining: plan.remaining_references.length }); say({ status: 'LOCAL_PATCH_ONLY', summary: { plan, impact, archive: r.remote_archive, why: r.why } }); } else { const v = D.verifyCleanup(root, plan, a.test ? bb.words(a.test) : undefined); ev('CLEANUP_RESULT', { flag: a.flag, ...v }); say({ ok: v.ok, status: v.ok ? 'VERIFIED_ON_COPY' : 'NOT_VERIFIED', summary: v }); } break;
     }
+    case 'cleanup-status': case 'archive-plan': {
+      if (a.keep !== undefined && !['true', 'false'].includes(a.keep)) throw new Error('--keep must be true or false');
+      const root = a.root ?? '.'; const ad = cmd === 'archive-plan' && !a.state ? new C.CliAdapter(g, { archive: [a.flag] }) : null; const m = ad ? ad.readState() : model(); const f = m.features[a.flag]; if (!f) throw new Error(`no such flag ${a.flag}`);
+      const s = D.scan(root, Object.keys(m.features)); const d = D.classifyDebt([m], s, { reposTotal: a['repos-total'] ? Number(a['repos-total']) : undefined, lastChanged: json(a['last-changed'], {}) }).find((y) => y.flag === a.flag); const patch = D.cleanupPatch(root, a.flag, a.keep !== undefined ? a.keep === 'true' : f.enabled.value === true, s); const st = D.cleanupStatus(d, s, { models: [m], usage: json(a.usage), plan: patch.patch ? patch : null, externalConsumersChecked: !!a['external-checked'] });
+      if (cmd === 'cleanup-status') { ev('CLEANUP_RESULT', { flag: a.flag, status: st.status, why: st.why }); say({ ok: st.status === 'SAFE_CANDIDATE', status: st.status, summary: { ...st, parser: s.parser, languages: s.languages, proposals: patch.proposals, follow_up: patch.follow_up } }); break; }
+      if (!ad) throw new Error('archiving is planned from live state'); const undo = !!a.undo; const cur = f.archived.value; if (cur !== undo) { say({ status: undo ? 'ALREADY_ACTIVE' : 'ALREADY_ARCHIVED', summary: { flag: a.flag, archived: cur } }); break; }
+      if (!undo && (st.status !== 'SAFE_CANDIDATE' || st.source_locations.length)) { ev('CLEANUP_RESULT', { flag: a.flag, refused: st.why, status: st.status }); say({ ok: false, status: 'ARCHIVE_REFUSED', summary: { status: st.status, why: st.source_locations.length ? [...st.why, `still referenced at ${st.source_locations.slice(0, 5).join(', ')}: merge the cleanup patch first`] : st.why, evidence: st.evidence } }); break; }
+      const op = { type: undo ? 'UNARCHIVE_FEATURE' : 'ARCHIVE_FEATURE', feature: a.flag }; const env = m.environment.name; const tw = C.rehearsePromotion(new C.OfflineAdapter({ [env]: m }), env, op); const reh = { id: `REH-${bb.sha(bb.canon(tw)).slice(0, 10)}`, ...tw, op_hash: bb.sha(bb.canon(op)), source_fingerprint: M.fingerprint(m), uncovered: [], affected: 'NOT_APPLICABLE', healthy: 'NOT_APPLICABLE' };
+      const p = C.makePlan({ model: m, environment: env, op, rehearsal: reh, kind: 'ARCHIVE', caseId: a.case, healthWaiver: 'archiving does not change what any user is served' }); const blocks = C.policy(p, m, { adapterMode: 'LIVE', rules: loadRules(join(base, 'policy.json')) }); if (blocks.length) { say({ ok: false, status: 'ARCHIVE_REFUSED', summary: { blocks } }); break; }
+      const file = C.savePlan(plans, p); ev('APPROVAL_REQUESTED', { plan_id: p.plan_id, plan_hash: p.plan_hash, kind_of_plan: p.kind, binding: p.binding, cleanup: st.evidence }); say({ status: 'AWAITING_APPROVAL', summary: { plan_id: p.plan_id, operation: p.operation, commands: p.commands, rollback: p.rollback_plan.commands, evidence: st.evidence }, evidence_ref: file, warnings: ['archiving is project wide and does NOT stop the flag from being served', 'each environment is listed in the evidence only when its state was supplied'], next_actions: ['a person runs: approve', 'execute --plan', 'rollback --plan undoes it'] }); break;
+    }
+    case 'dis-plan': { const people = (s2, t) => (s2 ? String(s2).split(',').map((identifier) => ({ identifier, traits: json(t, {}) })) : []); const p = Z.planRehearsal({ base, g, approvers: bb.loadApprovers(base), caseId: a.case, flag: a.flag, affected: people(a.affected, a.traits), healthy: people(a.healthy, a['healthy-traits']), want: json(a.want, { enabled: false }), max: a.max === undefined ? undefined : Number(a.max), ttlMin: a['ttl-min'] === undefined ? undefined : Number(a['ttl-min']) }); ev('APPROVAL_REQUESTED', { plan_id: p.plan_id, kind_of_plan: p.kind, details: p.details }); say({ status: 'AWAITING_APPROVAL', summary: { plan_id: p.plan_id, ...p.details, expires_at: p.expires_at }, next_actions: ['a person runs: approve', 'environment rehearse-run'] }); break; }
+    case 'dis-run': { ev('REHEARSAL_STARTED', { plan_id: a.plan, kind: 'LIVE_DISPOSABLE' }); const r = Z.runRehearsal({ base, g, approvers: bb.loadApprovers(base), key: process.env.BLACKBOX_APPROVAL_KEY }, a.plan); ev('REHEARSAL_RESULT', r); say({ ok: /^PASSED/.test(r.decision), status: r.decision, summary: r, unknowns: r.unsupported_assumptions, next_actions: r.cleanup_plan ? [`a person runs: approve --plan ${r.cleanup_plan}`, `environment cleanup --plan ${r.cleanup_plan}`] : [] }); break; }
+    case 'dis-cleanup-plan': { const p = Z.planCleanup({ base, g }, a.name); say({ status: 'AWAITING_APPROVAL', summary: { plan_id: p.plan_id, ...p.details } }); break; }
+    case 'dis-cleanup': { const r = Z.cleanup({ base, g, approvers: bb.loadApprovers(base), key: process.env.BLACKBOX_APPROVAL_KEY }, a.plan); ev('REHEARSAL_RESULT', { kind: 'CLEANUP', ...r }); say({ ok: r.status === 'CLEANED_VERIFIED', status: r.status, summary: r }); break; }
+    case 'dis-list': { const r = Z.inventory({ base, g }); say({ ok: !r.mine.some((y) => y.expired && y.listed), summary: r }); break; }
     case 'ev-verify': { if (!existsSync(ledger)) { say({ ok: false, status: 'NO_LEDGER', summary: { error: `no ledger at ${ledger}` } }); break; } const es = bb.load(ledger); const v = bb.verifyChain(es); const f = (n) => (process.env[n] ? readFileSync(process.env[n]) : undefined); const pub = f('BLACKBOX_ED25519_PUBLIC_KEY_FILE'); const cp = bb.loadCheckpoints(cps); const c = bb.verifyCheckpoints(es, cp, process.env.BLACKBOX_SIGNING_KEY, pub); const ok = v.ok && c.ok; say({ ok, status: ok ? 'HASH_CHAIN_VALID' : 'LEDGER_TAMPERED', summary: { chain: v, checkpoints: c }, warnings: [...(cp.length ? [] : ['no checkpoint: a rewritten chain would not be noticed']), ...(cp.some((y) => (y.sig && !process.env.BLACKBOX_SIGNING_KEY) || (y.pubsig && !pub)) ? ['SIGNATURE_PRESENT_NOT_AUTHENTICATED'] : []), 'EXTERNAL_ANCHOR_UNAVAILABLE'] }); break; }
     case 'config': say({ summary: { file: configFile(), environment: 'BLACKBOX_<SECTION>_<KEY>', settings: conf() } }); break;
     case 'policy': say({ summary: { rules: loadRules(join(base, 'policy.json')) } }); break;
@@ -180,7 +204,7 @@ export async function extra(cmd, x) {
     case 'self-test': { const out = {}; for (const s of Object.keys(SYSTEMS)) { const r = await runSystem(s, mkdtempSync(join(tmpdir(), 'self-'))); out[s] = r.recovered && r.state.case === 'CLOSED' && bb.verifyChain(bb.load(r.workflow.ledger)).ok ? 'PASS' : 'FAIL'; } const ok = Object.values(out).every((v) => v === 'PASS'); say({ ok, status: ok ? 'SUCCESS' : 'FAILED', summary: { label: 'SIMULATED', ...out } }); break; }
     case 'bench': { const { runBenchmark } = await import(`file://${BENCH().replaceAll('\\', '/')}`); const r = await runBenchmark({ trials: a.trials === undefined ? undefined : Number(a.trials), out: a.out, base: a.base }); say({ ok: r.failed === 0, summary: r.summary, evidence_ref: r.file }); break; }
     case 'bench-report': { const { reportBenchmark } = await import(`file://${BENCH().replaceAll('\\', '/')}`); say({ summary: { markdown: reportBenchmark(a.out) } }); break; }
-    case 'doctor': { const c = { node: Number(process.versions.node.split('.')[0]) >= 20 ? 'PASS' : 'FAIL', ledger: existsSync(ledger) ? (bb.verifyChain(bb.load(ledger)).ok ? 'PASS' : 'FAIL') : 'NOT_CREATED', policy: (loadRules(join(base, 'policy.json')), 'PASS'), approval_key: process.env.BLACKBOX_APPROVAL_KEY ? 'SET' : 'NOT_SET', approvers: bb.loadApprovers(base).length || 'NONE: changes rely on unauthenticated consent', shared_locks: process.env.BLACKBOX_LOCK_DIR ? 'SET' : 'THIS_MACHINE_ONLY', signing_key: process.env.BLACKBOX_SIGNING_KEY || process.env.BLACKBOX_ED25519_KEY_FILE ? 'SET' : 'NOT_SET' }; const q = new Gateway({ retries: 0 }); try { c.cli = q.version(); } catch (e) { c.cli = `UNAVAILABLE: ${e.code}`; } if (!String(c.cli).startsWith('UNAVAILABLE')) try { q.listFlags(); c.auth = 'PASS'; } catch (e) { c.auth = e.code; } const ok = !Object.values(c).includes('FAIL'); say({ ok, status: ok ? 'SUCCESS' : 'FAILED', summary: c, unknowns: String(c.cli).startsWith('UNAVAILABLE') ? ['live Flagsmith not reachable from here'] : [] }); break; }
+    case 'doctor': { const c = { node: Number(process.versions.node.split('.')[0]) >= 20 ? 'PASS' : 'FAIL', ledger: existsSync(ledger) ? (bb.verifyChain(bb.load(ledger)).ok ? 'PASS' : 'FAIL') : 'NOT_CREATED', policy: (loadRules(join(base, 'policy.json')), 'PASS'), approval_key: process.env.BLACKBOX_APPROVAL_KEY ? 'SET' : 'NOT_SET', approvers: bb.loadApprovers(base).length || 'NONE: live production changes are refused until somebody is enrolled', shared_locks: process.env.BLACKBOX_LOCK_DIR ? 'SET' : 'THIS_MACHINE_ONLY', signing_key: process.env.BLACKBOX_SIGNING_KEY || process.env.BLACKBOX_ED25519_KEY_FILE ? 'SET' : 'NOT_SET' }; const q = new Gateway({ retries: 0 }); try { c.cli = q.version(); c.tool = q.identify(); } catch (e) { c.cli = `UNAVAILABLE: ${e.code}`; } if (!String(c.cli).startsWith('UNAVAILABLE')) try { q.listFlags(); c.auth = 'PASS'; } catch (e) { c.auth = e.code; } const ok = !Object.values(c).includes('FAIL'); say({ ok, status: ok ? 'SUCCESS' : 'FAILED', summary: c, unknowns: String(c.cli).startsWith('UNAVAILABLE') ? ['live Flagsmith not reachable from here'] : [] }); break; }
     default: return false;
   }
   return true;

@@ -13,7 +13,7 @@ description: Incident-to-evidence workflow for Flagsmith. When production breaks
 - Disabling a flag in production is outward-facing: ask in step 0 whether you may disable the top suspect, then touch only that flag.
 
 ## 0. Ask, then wait
-1. What is broken, and **when did it start (UTC)**? 2. One **affected user id** to probe. 3. Environment. 4. A **health check**: a command that exits 0 only when the app works (e.g. `curl -fsS https://app/health`; a plain command, no pipes or quotes: put anything complex in a script file). No health check exists? Say so; it will be recorded as waived. 5. May I disable the top suspect?
+1. What is broken, and **when did it start (UTC)**? 2. One **affected user id** to probe. 3. Environment. 4. A **health check**: a command that exits 0 only when the app works (e.g. `curl -fsS https://app/health`; a plain command, no pipes or quotes: put anything complex in a script file). No health check exists? Say so; it will be recorded as waived. 5. May I prepare a plan to disable the top suspect? (The person approves the exact plan themselves.)
 
 ## 1. Open and investigate (2 calls)
 ```bash
@@ -24,22 +24,24 @@ node $S investigate --case INC-<n> --incident-at <ISO> --environment <environmen
 
 ## 2. Contain (1 call per attempt)
 ```bash
-node $S contain --case INC-<n> --flag <top suspect> --identity <user> --health "<health command>" --yes   # --yes only after the person agreed in step 0; or --waive-health "<reason>"
+node $S contain --case INC-<n> --flag <top suspect> --identity <user> --health "<health command>"   # or --waive-health "<reason>"; the FIRST call changes nothing and returns exit 8 with a plan id
 # add --segment <id> to disable only for a segment (preferred when only a segment is hit)
 ```
 In one atomic, ledgered step it: reads and **saves the full original state**, disables the flag, **proves the flag is off for that user** (`eval --test` must fail, with a sanity check so a logged-out CLI cannot pass), then runs your health check (retried while the change propagates). Exit codes:
 
 | exit | outcome | what to do |
 |---|---|---|
+| 8 | `APPROVAL_REQUIRED` | **nothing changed.** Show the plan; the person runs `ops.mjs approve --plan <id> --approver <name>` in their own terminal, then run the same command again. Production needs an enrolled approver (`ops.mjs approver enroll`) |
+| 9 | `BLOCKED` | policy, drift, harm in rehearsal or an approval that does not match; nothing changed |
 | 0 | `CONTAINED_AND_HEALTHY` / `CONTAINED_HEALTH_WAIVED` | go to step 3 |
-| 3 | `NOT_CONTAINED` | an override still serves the flag; the default **was restored and verified**; find the override (`ops.mjs trace`), rerun with `--segment` |
+| 3 | `NOT_CONTAINED` | an override serves the flag; usually found before any change, otherwise restored and verified. The output names it and proposes a narrower step (`--segment` or `--scope identity`), which needs its own approval |
 | 4 | `REFUTED_RESTORED` | app still broken with the flag off, so **it was not the cause and was restored**; contain the next suspect |
 | 6 | `EVALUATION_INCONCLUSIVE` | the CLI could not evaluate, so nothing is proven; the flag was restored. Fix the CLI, then retry |
 | 5 | `ROLLBACK_FAILED` | **tell the user now** and run the printed rollback command by hand |
 
-"Signed consent required": approvers are enrolled; ask the person to run `ops.mjs incident consent --case INC-<n> --flag <f> --identity <user> --approver <name>` in their own terminal. `evidence_source: FEATURE_STATE_TIMESTAMPS` means the audit log was hidden and only last changes are known; say so.
+Old `--yes` is not an approval. `evidence_source: FEATURE_STATE_TIMESTAMPS` means the audit log was hidden and only last changes are known; say so.
 
-If a run was interrupted, `status` shows `unresolved`: ask, then `node $S recover --case INC-<n> --yes`. A ledger that ends in `INCOMPLETE_LAST_RECORD` needs `node $S repair`.
+If a run was interrupted, `status` shows `unresolved`: run `node $S recover --case INC-<n>`; exit 8 means the restore needs its own approval (`recover --plan <id>`). A ledger that ends in `INCOMPLETE_LAST_RECORD` needs `node $S repair`.
 
 Any other failure happens before production changes (reading state, flag already off, no health decision) and says "Nothing was changed".
 
